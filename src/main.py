@@ -15,7 +15,7 @@ from src.config import DEFAULT_RESULTS_DIR, DEFAULT_EXCEL_PATH, SEEDS
 from src.data_loader import get_problem_instances
 from src.experiments.exp_hc_bl import executar_experimento_hc_bl
 from src.experiments.exp_hc_pipe_vnd import executar_experimento_hc_pipe_vnd
-from src.experiments.exp_hc_vnd import executar_experimento_hc_basic_vnd
+from src.experiments.exp_hc_basic_vnd import executar_experimento_hc_basic_vnd
 from src.experiments.exp_gvns import executar_experimento_gvns
 from src.experiments.exp_ga_memetico import executar_experimento_ga_memetico
 from src.experiments.exp_consolidado import consolidar_resultados
