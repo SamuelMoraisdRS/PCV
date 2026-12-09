@@ -109,14 +109,14 @@ def executar_experimento_hc_basic_vnd(
 
     if salvar_csv:
         timestamp = datetime.now().strftime('%Y-%m-%d_%H-%M')
-        arquivo_timestamp = out_dir / f"resultados_construtivas_bvnd_{timestamp}.csv"
-        arquivo_latest = out_dir / "resultados_construtivas_bvnd_latest.csv"
+        arquivo_timestamp = out_dir / f"resultados_hc_bvnd_{timestamp}.csv"
+        arquivo_latest = out_dir / "resultados_hc_bvnd_latest.csv"
 
         arquivo_detalhado_timestamp = (
-            out_dir / f"resultados_construtivos_bvnd_detalhado_{timestamp}.csv"
+            out_dir / f"resultados_hc_bvnd_detalhado_{timestamp}.csv"
         )
         arquivo_detalhado_latest = (
-            out_dir / "resultados_construtivos_bvnd_detalhado_latest.csv"
+            out_dir / "resultados_hc_bvnd_detalhado_latest.csv"
         )
         df_placar.to_csv(arquivo_timestamp, index=False)
         df_placar.to_csv(arquivo_latest, index=False)

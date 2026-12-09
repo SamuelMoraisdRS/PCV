@@ -114,20 +114,22 @@ def executar_experimento_hc_pipe_vnd(
 
     if salvar_csv:
         timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M")
-        arquivo_timestamp = out_dir / f"resultados_construtivas_pipe_vnd_{timestamp}.csv"
-        arquivo_latest = out_dir / "resultados_construtivas_pipe_vnd_latest.csv"
+        arquivo_timestamp = out_dir / f"resultados_hc_pipe_vnd_{timestamp}.csv"
+        arquivo_latest = out_dir / "resultados_hc_pipe_vnd_latest.csv"
         arquivo_detalhado_timestamp = (
-            out_dir / f"resultados_construtivas_pipe_vnd_detalhado_{timestamp}.csv"
+            out_dir / f"resultados_hc_pipe_vnd_detalhado_{timestamp}.csv"
         )
         arquivo_detalhado_latest = (
-            out_dir / "resultados_construtivas_pipe_vnd_detalhado_latest.csv"
+            out_dir / "resultados_hc_pipe_vnd_detalhado_latest.csv"
         )
         df_placar.to_csv(arquivo_timestamp, index=False)
         df_placar.to_csv(arquivo_latest, index=False)
         df_detalhado.to_csv(arquivo_detalhado_timestamp, index=False)
         df_detalhado.to_csv(arquivo_detalhado_latest, index=False)
         if verbose:
-            print(f"Resultados salvos em: {arquivo_timestamp}")
+            print(f"Resultados salvos em: ")
+            print(f"- {arquivo_timestamp}")
+            print(f"- {arquivo_detalhado_timestamp}")
 
     rotas_dict = {
         "resultados_vmp": resultados_vmp,

@@ -112,14 +112,14 @@ def executar_experimento_hc_bl(
     if salvar_csv:
         timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M")
         arquivo_timestamp = (
-            out_dir / f"resultados_construtivos_buscas_locais_{timestamp}.csv"
+            out_dir / f"resultados_hc_buscas_locais_{timestamp}.csv"
         )
-        arquivo_latest = out_dir / "resultados_construtivos_buscas_locais_latest.csv"
+        arquivo_latest = out_dir / "resultados_hc_buscas_locais_latest.csv"
         arquivo_detalhado_timestamp = (
-            out_dir / f"resultados_construtivos_buscas_locais_detalhado_{timestamp}.csv"
+            out_dir / f"resultados_hc_buscas_locais_detalhado_{timestamp}.csv"
         )
         arquivo_detalhado_latest = (
-            out_dir / "resultados_construtivos_buscas_locais_detalhado_latest.csv"
+            out_dir / "resultados_hc_buscas_locais_detalhado_latest.csv"
         )
         df_placar.to_csv(arquivo_timestamp, index=False)
         df_placar.to_csv(arquivo_latest, index=False)
