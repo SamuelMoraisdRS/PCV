@@ -4,7 +4,7 @@ Experiments package containing reproducible experiment scripts matching the PCV 
 
 from src.experiments.exp_hc_bl import executar_experimento_hc_bl
 from src.experiments.exp_hc_pipe_vnd import executar_experimento_hc_pipe_vnd
-from src.experiments.exp_hc_vnd import (
+from src.experiments.exp_hc_basic_vnd import (
     executar_experimento_hc_basic_vnd,
     executar_experimento_hc_vnd,
 )
