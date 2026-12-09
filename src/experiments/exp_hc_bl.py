@@ -1,6 +1,6 @@
 """
-Experimento: Heurísticas Construtivas (VMP e IMB) + Buscas Locais Sequenciais (Swap, Shift, Inversão).
-Correspondente às Células 30-32 do notebook PCV.ipynb.
+Experimento: Heurísticas Construtivas (VMP e IMB) com Buscas Locais Individuais (Swap, Shift e Inversão).
+Cada busca local (primeira melhoria) é aplicada isoladamente sobre a solução inicial de cada HC.
 """
 
 from typing import Dict, List, Tuple
@@ -17,7 +17,7 @@ if __name__ == "__main__":
 from src.config import DEFAULT_RESULTS_DIR
 from src.data_loader import get_problem_instances
 from src.constructive import vizinho_mais_proximo, insercao_mais_barata
-from src.local_search import swap, shift, inversao, aplicar_problema_pipe_vnd
+from src.local_search import swap, shift, inversao, busca_local_primeira_melhoria
 
 
 def executar_experimento_hc_bl(
@@ -27,97 +27,81 @@ def executar_experimento_hc_bl(
     verbose: bool = True,
 ) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[str, List]]:
     """
-    Executa o pipeline determinístico sequencial de VMP e IMB com Pipe-VND para buscas locais.
+    Executa cada heurística construtiva (VMP e IMB) seguida isoladamente por
+    cada busca local de primeira melhoria (swap, shift, inversão) para todas as instâncias.
 
     Retorna:
-    - df_detalhado: tabela completa com execuções de VMP e IMB para todas as 12 instâncias
-    - df_placar: tabela com a melhor heurística construtiva para cada instância
-    - rotas_dict: dicionário contendo arrays de rotas iniciais e pós-busca local
+    - df_detalhado: métricas completas para todas as combinações HC + BL
+    - df_placar: tabela com a melhor combinação (HC + BL) por problema
+    - rotas_dict: rotas iniciais e melhores rotas pós-busca local
     """
     out_dir = Path(output_dir or DEFAULT_RESULTS_DIR)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     _, problemas_mapeados, _ = get_problem_instances(excel_path)
 
-    resultados_vmp = [None] * len(problemas_mapeados)
-    resultados_vmp_busca_local = [None] * len(problemas_mapeados)
-    resultados_imb = [None] * len(problemas_mapeados)
-    resultados_imb_busca_local = [None] * len(problemas_mapeados)
+    n_instancias = len(problemas_mapeados)
+    resultados_vmp = [None] * n_instancias
+    resultados_vmp_busca_local = [None] * n_instancias
+    resultados_imb = [None] * n_instancias
+    resultados_imb_busca_local = [None] * n_instancias
 
-    metricas_guloso = []
+    metricas_detalhadas = []
+    heuristicas_construtivas = [
+        ("VMP", vizinho_mais_proximo),
+        ("IMB", insercao_mais_barata),
+    ]
     heuristicas_bl = [swap, shift, inversao]
 
     if verbose:
         print(
-            f"Iniciando Heurísticas Construtivas + Buscas Locais ({len(problemas_mapeados)} instâncias)..."
+            f"Iniciando Heurísticas Construtivas + Buscas Locais Individuais ({n_instancias} instâncias)..."
         )
 
     for nome, grafo, idx in problemas_mapeados:
         grafo_np = grafo.to_numpy()
 
-        # VMP + BLs
-        t0 = time.perf_counter()
-        (
-            rota_final_vmp,
-            custo_final_vmp,
-            rota_init_vmp,
-            custo_init_vmp,
-            contagens_vmp,
-        ) = aplicar_problema_pipe_vnd(
-            grafo, 1, vizinho_mais_proximo, heuristicas_bl, grafo_np
-        )
-        tempo_total_vmp = time.perf_counter() - t0
+        for hc_nome, hc_fn in heuristicas_construtivas:
+            melhor_custo_hc = float("inf")
+            melhor_rota_hc = None
 
-        resultados_vmp[idx] = rota_init_vmp
-        resultados_vmp_busca_local[idx] = rota_final_vmp
+            for heuristica_bl in heuristicas_bl:
+                t0 = time.perf_counter()
+                rota_init, custo_init = hc_fn(grafo, 1)
+                rota_final, custo_final = busca_local_primeira_melhoria(
+                    list(rota_init), custo_init, heuristica_bl, grafo_np
+                )
+                tempo_total = time.perf_counter() - t0
 
-        metricas_guloso.append(
-            {
-                "Problema": nome,
-                "Heuristica Construtiva": "VMP",
-                "Custo Inicial": custo_init_vmp,
-                "Melhor Custo Final": custo_final_vmp,
-                "Tempo de Execução (s)": tempo_total_vmp,
-                "Execuções Swap": contagens_vmp.get("swap", 0),
-                "Execuções Shift": contagens_vmp.get("shift", 0),
-                "Execuções Inversao": contagens_vmp.get("inversao", 0),
-                "Melhor Rota": rota_final_vmp,
-            }
-        )
+                if hc_nome == "VMP" and resultados_vmp[idx] is None:
+                    resultados_vmp[idx] = list(rota_init)
+                elif hc_nome == "IMB" and resultados_imb[idx] is None:
+                    resultados_imb[idx] = list(rota_init)
 
-        # IMB + BLs
-        t0 = time.perf_counter()
-        (
-            rota_final_imb,
-            custo_final_imb,
-            rota_init_imb,
-            custo_init_imb,
-            contagens_imb,
-        ) = aplicar_problema_pipe_vnd(
-            grafo, 1, insercao_mais_barata, heuristicas_bl, grafo_np
-        )
-        tempo_total_imb = time.perf_counter() - t0
+                if custo_final < melhor_custo_hc:
+                    melhor_custo_hc = custo_final
+                    melhor_rota_hc = rota_final
 
-        resultados_imb[idx] = rota_init_imb
-        resultados_imb_busca_local[idx] = rota_final_imb
+                metricas_detalhadas.append(
+                    {
+                        "Problema": nome,
+                        "Heuristica Construtiva": hc_nome,
+                        "Busca Local": heuristica_bl.__name__,
+                        "Custo Inicial": custo_init,
+                        "Melhor Custo Final": custo_final,
+                        "Tempo de Execução (s)": tempo_total,
+                        "Melhor Rota": rota_final,
+                    }
+                )
 
-        metricas_guloso.append(
-            {
-                "Problema": nome,
-                "Heuristica Construtiva": "IMB",
-                "Custo Inicial": custo_init_imb,
-                "Melhor Custo Final": custo_final_imb,
-                "Tempo de Execução (s)": tempo_total_imb,
-                "Execuções Swap": contagens_imb.get("swap", 0),
-                "Execuções Shift": contagens_imb.get("shift", 0),
-                "Execuções Inversao": contagens_imb.get("inversao", 0),
-                "Melhor Rota": rota_final_imb,
-            }
-        )
+            if hc_nome == "VMP":
+                resultados_vmp_busca_local[idx] = melhor_rota_hc
+            else:
+                resultados_imb_busca_local[idx] = melhor_rota_hc
 
-    df_detalhado = pd.DataFrame(metricas_guloso)
+    df_detalhado = pd.DataFrame(metricas_detalhadas)
 
-    # Seleciona os melhores resultados de cada instância do pipeline clássico
+    # Seleciona o melhor par (HC + BL individual) por instância
     idx_melhores = df_detalhado.groupby("Problema")["Melhor Custo Final"].idxmin()
     df_placar = df_detalhado.loc[idx_melhores].copy()
     df_placar["ID"] = df_placar["Problema"].str.extract(r"(\d+)").astype(int)
@@ -127,21 +111,24 @@ def executar_experimento_hc_bl(
 
     if salvar_csv:
         timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M")
-        arquivo_timestamp = out_dir / f"resultados_construtivos_BLs_{timestamp}.csv"
-        arquivo_latest = out_dir / "resultados_construtivos_BLs_latest.csv"
+        arquivo_timestamp = (
+            out_dir / f"resultados_construtivos_buscas_locais_{timestamp}.csv"
+        )
+        arquivo_latest = out_dir / "resultados_construtivos_buscas_locais_latest.csv"
         arquivo_detalhado_timestamp = (
-            out_dir / f"resultados_construtivos_BLs_detalhado_{timestamp}.csv"
+            out_dir / f"resultados_construtivos_buscas_locais_detalhado_{timestamp}.csv"
         )
         arquivo_detalhado_latest = (
-            out_dir / f"resultados_construtivos_BLs_detalhado_latest.csv"
+            out_dir / "resultados_construtivos_buscas_locais_detalhado_latest.csv"
         )
-        arquivo_latest = out_dir / "resultados_construtivos_BLs_latest.csv"
         df_placar.to_csv(arquivo_timestamp, index=False)
         df_placar.to_csv(arquivo_latest, index=False)
         df_detalhado.to_csv(arquivo_detalhado_timestamp, index=False)
         df_detalhado.to_csv(arquivo_detalhado_latest, index=False)
         if verbose:
-            print(f"Resultados salvos em: {arquivo_timestamp}")
+            print(f"Resultados salvos em: ")
+            print(f"- {arquivo_timestamp}")
+            print(f"- {arquivo_detalhado_timestamp}")
 
     rotas_dict = {
         "resultados_vmp": resultados_vmp,
@@ -155,13 +142,14 @@ def executar_experimento_hc_bl(
 
 if __name__ == "__main__":
     df_detalhado, df_placar, _ = executar_experimento_hc_bl()
-    print("\n--- Placar Heurísticas Construtivas + BLs ---")
+    print("\n--- Placar Heurísticas Construtivas + Buscas Locais Individuais ---")
     print(
         df_placar[
             [
                 "ID",
                 "Problema",
                 "Heuristica Construtiva",
+                "Busca Local",
                 "Custo Inicial",
                 "Melhor Custo Final",
                 "Tempo de Execução (s)",

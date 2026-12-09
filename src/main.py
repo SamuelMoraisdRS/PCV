@@ -14,7 +14,6 @@ if __name__ == "__main__":
 from src.config import DEFAULT_RESULTS_DIR, DEFAULT_EXCEL_PATH, SEEDS
 from src.data_loader import get_problem_instances
 from src.experiments.exp_hc_bl import executar_experimento_hc_bl
-from src.experiments.exp_hc_buscas_locais import executar_experimento_hc_buscas_locais
 from src.experiments.exp_hc_pipe_vnd import executar_experimento_hc_pipe_vnd
 from src.experiments.exp_hc_vnd import executar_experimento_hc_basic_vnd
 from src.experiments.exp_gvns import executar_experimento_gvns
@@ -32,7 +31,7 @@ def main():
         choices=[
             "all",
             "hc_bl",
-            "hc_buscas_locais",
+            #"hc_buscas_locais",
             "hc_pipe_vnd",
             "hc_basic_vnd",
             "hc_vnd",
@@ -104,31 +103,31 @@ def main():
     df_ga_memetico = None
 
     if args.exp in ["all", "hc_bl"]:
-        print("\n>>> [1/7] Executando Heurísticas Construtivas + Buscas Locais (Pipeline)...")
+        print("\n>>> [1/6] Executando Heurísticas Construtivas + Buscas Locais (Individuais)...")
         _, df_placar_bl, rotas_dict = executar_experimento_hc_bl(
             excel_path=excel_path, output_dir=out_dir, salvar_csv=True, verbose=True
         )
 
-    if args.exp in ["all", "hc_buscas_locais"]:
-        print("\n>>> [2/7] Executando Heurísticas Construtivas + Buscas Locais Individuais...")
-        executar_experimento_hc_buscas_locais(
-            excel_path=excel_path, output_dir=out_dir, salvar_csv=True, verbose=True
-        )
+   # if args.exp in ["all", "hc_buscas_locais"]:
+   #     print("\n>>> [2/7] Executando Heurísticas Construtivas + Buscas Locais Individuais...")
+   #     executar_experimento_hc_buscas_locais(
+   #         excel_path=excel_path, output_dir=out_dir, salvar_csv=True, verbose=True
+   #     )
 
     if args.exp in ["all", "hc_pipe_vnd"]:
-        print("\n>>> [3/7] Executando Heurísticas Construtivas + Pipe-VND...")
+        print("\n>>> [2/6] Executando Heurísticas Construtivas + Pipe-VND...")
         executar_experimento_hc_pipe_vnd(
             excel_path=excel_path, output_dir=out_dir, salvar_csv=True, verbose=True
         )
 
     if args.exp in ["all", "hc_vnd", "hc_basic_vnd"]:
-        print("\n>>> [4/7] Executando Heurísticas Construtivas + Basic-VND...")
+        print("\n>>> [3/6] Executando Heurísticas Construtivas + Basic-VND...")
         _, df_placar_vnd, _ = executar_experimento_hc_basic_vnd(
             excel_path=excel_path, output_dir=out_dir, salvar_csv=True, verbose=True
         )
 
     if args.exp in ["all", "gvns"]:
-        print("\n>>> [5/7] Executando GVNS...")
+        print("\n>>> [4/6] Executando GVNS...")
         df_gvns = executar_experimento_gvns(
             df_placar_hc_bl=df_placar_bl,
             seeds=seeds,
@@ -140,7 +139,7 @@ def main():
         )
 
     if args.exp in ["all", "ga_memetico"]:
-        print("\n>>> [6/7] Executando GA vs Memético...")
+        print("\n>>> [5/6] Executando GA vs Memético...")
         _, df_ga_memetico = executar_experimento_ga_memetico(
             instancias_selecionadas=alvos_inst,
             seeds=seeds,
@@ -152,7 +151,7 @@ def main():
         )
 
     if args.exp in ["all", "consolidado"]:
-        print("\n>>> [7/7] Consolidando Resultados...")
+        print("\n>>> [6/6] Consolidando Resultados...")
         df_cons = consolidar_resultados(
             df_placar_bl=df_placar_bl,
             df_placar_vnd=df_placar_vnd,
