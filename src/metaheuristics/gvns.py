@@ -8,7 +8,7 @@ import random
 import numpy as np
 
 from src.cost import calcular_custo
-from src.local_search import busca_local_vnd
+from src.local_search import busca_local_basic_vnd
 
 
 # ==============================================================================
@@ -80,6 +80,7 @@ def gvns(
     custo_inicial: float,
     buscas_locais_perturbacao: List[Callable[[List[int]], List[int]]],
     heuristicas_busca_local: List[Callable],
+    vnd,
     grafo_np: np.ndarray,
     seed: int,
     k_max: int = 3,
@@ -89,6 +90,7 @@ def gvns(
     """
     General Variable Neighborhood Search (GVNS).
     Combina perturbação aleatória (shaking) com busca local via VND.
+    Recebe VND como parametro
     """
     random.seed(seed)
     np.random.seed(seed)
@@ -105,7 +107,7 @@ def gvns(
             solucao_p = intensified_shaking(solucao_p, buscas_locais_perturbacao, k)
             custo_p = calcular_custo(solucao_p, grafo_np)
 
-            solucao_vizinha, custo_vizinho, _, _ = busca_local_vnd(
+            solucao_vizinha, custo_vizinho, _, _ = vnd(
                 solucao_p, custo_p, heuristicas_busca_local, grafo_np
             )
 

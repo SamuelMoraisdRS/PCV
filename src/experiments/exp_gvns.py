@@ -18,7 +18,7 @@ if __name__ == "__main__":
 
 from src.config import DEFAULT_RESULTS_DIR, SEEDS, GVNS_K_MAX, GVNS_MAX_ITER
 from src.data_loader import get_problem_instances
-from src.local_search import swap, shift, inversao
+from src.local_search import swap, shift, inversao, busca_local_pipe_vnd
 from src.metaheuristics.gvns import gvns, swap_random, shift_random, inversao_random
 from src.experiments.exp_hc_bl import executar_experimento_hc_bl
 
@@ -105,6 +105,7 @@ def executar_experimento_gvns(
                 solucao_inicial=rota_inicial,
                 custo_inicial=custo_inicial,
                 buscas_locais_perturbacao=buscas_locais_perturbacao,
+                vnd=busca_local_pipe_vnd,
                 heuristicas_busca_local=heuristicas_busca_local,
                 grafo_np=grafo_np,
                 seed=seed,
