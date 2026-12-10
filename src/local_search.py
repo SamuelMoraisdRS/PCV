@@ -151,7 +151,7 @@ def busca_local_pipe_vnd(
                     melhoria = True
                     break
 
-    return caminho_atual, custo_atual, execucoes_por_heuristica
+    return caminho_atual, custo_atual, execucoes_por_heuristica, 0
 
 
 # ==============================================================================
@@ -183,7 +183,7 @@ def aplicar_problema_pipe_vnd(
         print(f"Custo inicial: {custo}")
         print("\nAplicando Busca Local com Pipe-VND:")
 
-    melhor_caminho, melhor_custo, execucoes_por_heuristica = busca_local_pipe_vnd(
+    melhor_caminho, melhor_custo, execucoes_por_heuristica, _ = busca_local_pipe_vnd(
         caminho_inicial, custo_inicial, heuristicas_busca_local, grafo_np
     )
 
