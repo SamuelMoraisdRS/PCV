@@ -17,7 +17,7 @@ if __name__ == "__main__":
 from src.config import DEFAULT_RESULTS_DIR
 from src.data_loader import get_problem_instances
 from src.constructive import vizinho_mais_proximo, insercao_mais_barata
-from src.local_search import swap, shift, inversao, aplicar_problema_vnd
+from src.local_search import swap, shift, inversao, aplicar_problema_basic_vnd
 
 
 def executar_experimento_hc_basic_vnd(
@@ -53,7 +53,7 @@ def executar_experimento_hc_basic_vnd(
     for nome, grafo, idx in problemas_mapeados:
         # VMP + Basic-VND
         t0 = time.perf_counter()
-        rota_final_vmp, custo_final_vmp, rota_init_vmp, custo_init_vmp, contagens_vmp, reinicios_vmp = aplicar_problema_vnd(
+        rota_final_vmp, custo_final_vmp, rota_init_vmp, custo_init_vmp, contagens_vmp, reinicios_vmp = aplicar_problema_basic_vnd(
             grafo, 1, vizinho_mais_proximo, heuristicas_bl, out=False
         )
         tempo_total_vmp = time.perf_counter() - t0
@@ -76,7 +76,7 @@ def executar_experimento_hc_basic_vnd(
 
         # IMB + Basic-VND
         t0 = time.perf_counter()
-        rota_final_imb, custo_final_imb, rota_init_imb, custo_init_imb, contagens_imb, reinicios_imb = aplicar_problema_vnd(
+        rota_final_imb, custo_final_imb, rota_init_imb, custo_init_imb, contagens_imb, reinicios_imb = aplicar_problema_basic_vnd(
             grafo, 1, insercao_mais_barata, heuristicas_bl, out=False
         )
         tempo_total_imb = time.perf_counter() - t0

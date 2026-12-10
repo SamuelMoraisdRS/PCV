@@ -83,7 +83,7 @@ def busca_local_primeira_melhoria(
     return solucao_atual, custo_atual
 
 
-def busca_local_vnd(
+def busca_local_basic_vnd(
     solucao_inicial: List[int],
     custo_inicial: float,
     heuristicas_busca_local: List[Callable],
@@ -200,7 +200,7 @@ def aplicar_problema_pipe_vnd(
     )
 
 
-def aplicar_problema_vnd(
+def aplicar_problema_basic_vnd(
     grafo: pd.DataFrame,
     inicial: int,
     heuristica_construtiva: Callable,
@@ -222,7 +222,7 @@ def aplicar_problema_vnd(
         print("\nAplicando Busca Local com Basic-VND (Modo Encapsulado):")
 
     melhor_caminho, melhor_custo, execucoes_por_heuristica, num_reinicios_vnd = (
-        busca_local_vnd(
+        busca_local_basic_vnd(
             caminho_inicial, custo_inicial, heuristicas_busca_local, grafo_np
         )
     )
