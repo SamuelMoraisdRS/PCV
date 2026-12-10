@@ -1,0 +1,33 @@
+========================================= 
+  RELATÓRIO DE TESTE ESTATÍSTICO DE HIPÓTESE
+=========================================
+
+Nível de significância adotado: alpha = 0.05 (5%)
+H0 (Hipótese Nula): O desempenho de ambas as abordagens é idêntico.
+H1 (Hipótese Alternativa): Há diferença estatisticamente significativa no desempenho.
+
+-----------------------------------------
+1. ANÁLISE DE QUALIDADE (GAPs Percentuais)
+-----------------------------------------
+* Teste de Wilcoxon Pareado:
+  - Estatística de teste: 6.0000
+  - p-valor: 0.812500
+  - Resultado: NÃO REJEITA H0 (Sem diferença estatisticamente significativa)
+
+* Teste t Pareado:
+  - Estatística t: -1.2334
+  - p-valor: 0.243142
+  - Resultado: NÃO REJEITA H0 (Sem diferença estatisticamente significativa)
+
+-----------------------------------------
+2. ANÁLISE DE TEMPO DE EXECUÇÃO (s)
+-----------------------------------------
+* Teste de Wilcoxon Pareado:
+  - Estatística de teste: 2.0000
+  - p-valor: 0.001465
+  - Resultado: REJEITA H0 (Diferença significativa)
+
+* Teste t Pareado:
+  - Estatística t: 1.9439
+  - p-valor: 0.077924
+  - Resultado: NÃO REJEITA H0 (Sem diferença estatisticamente significativa)

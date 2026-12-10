@@ -1,8 +1,11 @@
 # PCV - Estrutura Modular em Python
-
-Este diretório (`src/`) contém a modularização completa, limpa e reproduzível dos métodos e experimentos implementados originalmente no notebook `PCV.ipynb`, mantendo o notebook original intacto.
-
 ---
+
+### P-VND x B-VND:
+* Teste de Wilcoxon pareado não rejeita a igualdade das médias de custo. Consideramos as abordagens iguais.
+* O teste aponta diferença nos tempos médios. P-VND tem tempo médio menor em todas as instâncias menos uma. Consideramos mais eficiente
+**Escolhemos o P-VND**
+
 
 ## 📁 Estrutura de Arquivos
 
@@ -35,7 +38,7 @@ src/
 
 ---
 
-## 🚀 Como Executar
+## Como Executar
 
 ### 1. Executando via CLI Central (`main.py`)
 
@@ -99,7 +102,7 @@ python src/experiments/exp_consolidado.py
 
 ---
 
-## 📊 Mapeamento das Instâncias
+## Mapeamento das Instâncias
 
 | ID | Nome Interno | Tag | Vértices | Matriz |
 |---|---|---|---|---|
