@@ -18,6 +18,7 @@ from src.experiments.exp_hc_pipe_vnd import executar_experimento_hc_pipe_vnd
 from src.experiments.exp_hc_basic_vnd import executar_experimento_hc_basic_vnd
 from src.experiments.exp_gvns import executar_experimento_gvns
 from src.experiments.exp_ga_memetico import executar_experimento_ga_memetico
+from src.experiments.exp_grasp import executar_experimento_grasp
 from src.experiments.exp_consolidado import consolidar_resultados
 
 
@@ -37,6 +38,9 @@ def main():
             "hc_vnd",
             "gvns",
             "ga_memetico",
+            "grasp",
+            "grasp_mean",
+            "grasp_m_a",
             "consolidado",
         ],
         default="consolidado",
@@ -101,6 +105,7 @@ def main():
     df_placar_vnd = None
     df_gvns = None
     df_ga_memetico = None
+    df_grasp = None
 
     if args.exp in ["all", "hc_bl"]:
         print("\n>>> [1/6] Executando Heurísticas Construtivas + Buscas Locais (Individuais)...")
@@ -149,6 +154,17 @@ def main():
             salvar_csv=True,
             verbose=True
         )
+
+        if args.exp in ["all", "grasp"]:
+            print("\n>>> [5/6] Executando GRASPs...")
+            df_grasp = executar_experimento_grasp(
+                variantes=None,
+                seeds=seeds,
+                excel_path=excel_path,
+                output_dir=out_dir,
+                salvar_csv=True,
+                verbose=True
+            )
 
     if args.exp in ["all", "consolidado"]:
         print("\n>>> [6/6] Consolidando Resultados...")
