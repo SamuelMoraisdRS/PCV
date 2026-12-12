@@ -32,8 +32,8 @@ def get_submatrices(
     Generates all submatrices for the 12 problem instances as configured in the notebook.
     """
     submatrices: Dict[str, pd.DataFrame] = {
-        'km_48': matriz_km,
-        'min_48': matriz_min,
+        'km_48': matriz_km[list(range(1,49))].iloc[0:48].copy(),
+        'min_48': matriz_min[list(range(1,49))].iloc[0:48].copy(),
         'km_36': matriz_km[list(range(1, 37))].iloc[0:36].copy(),
         'min_36': matriz_min[list(range(1, 37))].iloc[0:36].copy(),
         'km_24': matriz_km[list(range(1, 25))].iloc[0:24].copy(),
@@ -41,6 +41,9 @@ def get_submatrices(
         'km_12': matriz_km[list(range(1, 13))].iloc[0:12].copy(),
         'min_12': matriz_min[list(range(1, 13))].iloc[0:12].copy(),
     }
+
+    for key, df in submatrices.items():
+        df.fillna(0.0, inplace=True)   # ou: np.fill_diagonal(df.values, 0)
 
     # 7 Cidades
     cidades_7 = [1, 7, 8, 9, 10, 11, 12]
