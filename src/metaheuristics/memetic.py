@@ -3,13 +3,14 @@ Memetic Algorithm (AM / Algoritmo Memético) for PCV.
 Combines a genetic algorithm loop with local search improvement on offspring.
 """
 
-from typing import Callable, List, Tuple
 import random
 import time
+from collections.abc import Callable
+
 import pandas as pd
 
 from src.cost import calcular_custo, preparar_matriz_custo
-from src.local_search import busca_local_primeira_melhoria, busca_local_pipe_vnd
+from src.local_search import busca_local_pipe_vnd
 from src.metaheuristics.genetic import (
     crossover_ox,
     cruzamento,
@@ -22,25 +23,25 @@ from src.metaheuristics.genetic import (
 
 def algoritmo_memetico(
     grafo: pd.DataFrame,
-    populacao_inicial: List[Tuple[List[int], float]],
+    populacao_inicial: list[tuple[list[int], float]],
     numero_iteracoes: int = 20,
     taxa_mutacao: float = 0.3,
     mutacao: Callable = mutacao_inversao,
     selecao: Callable = elitismo,
     cruzamento_fn: Callable = cruzamento,
     renovacao: Callable = renovacao_elitismo,
-    heuristicas_busca_local: List[Callable] | None = None,
+    heuristicas_busca_local: list[Callable] | None = None,
     probabilidade_busca_local: float = 0.2,
     crossover_operator: Callable = crossover_ox,
     verbose: bool = True,
-) -> Tuple[List[Tuple[List[int], float]], List[Tuple[List[int], float]], List[float]]:
+) -> tuple[list[tuple[list[int], float]], list[tuple[list[int], float]], list[float]]:
     """
     Algoritmo Memético:
     A cada geração, aplica seleção, crossover, mutação e, com probabilidade
     probabilidade_busca_local, aplica busca local de primeira melhoria aos descendentes.
     """
     if heuristicas_busca_local is None:
-        from src.local_search import swap, shift, inversao
+        from src.local_search import inversao, shift, swap
 
         heuristicas_busca_local = [swap, shift, inversao]
 
@@ -74,7 +75,7 @@ def algoritmo_memetico(
 
             # Aplicação probabilística de busca local no indivíduo
             if random.random() < probabilidade_busca_local:
-                nova_rota, novo_custo,_,_ = busca_local_pipe_vnd(
+                nova_rota, novo_custo, _, _ = busca_local_pipe_vnd(
                     individuo, custo_individuo, heuristicas_busca_local, grafo_d
                 )
                 if novo_custo < custo_individuo:

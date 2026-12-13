@@ -3,20 +3,19 @@ General Variable Neighborhood Search (GVNS) for PCV.
 Implements random shaking perturbations and GVNS metaheuristic loop.
 """
 
-from typing import Callable, List, Tuple
 import random
+from collections.abc import Callable
+
 import numpy as np
 
 from src.cost import MatrizCusto, calcular_custo, preparar_matriz_custo
-from src.local_search import busca_local_basic_vnd
-
 
 # ==============================================================================
 # Buscas Locais / Perturbações Aleatórias (Shaking)
 # ==============================================================================
 
 
-def shift_random(solucao: List[int]) -> List[int]:
+def shift_random(solucao: list[int]) -> list[int]:
     """
     Perturbação Shift Aleatória: move um vértice aleatório para outra posição aleatória.
     """
@@ -31,7 +30,7 @@ def shift_random(solucao: List[int]) -> List[int]:
     return solucao_cp
 
 
-def swap_random(solucao: List[int]) -> List[int]:
+def swap_random(solucao: list[int]) -> list[int]:
     """
     Perturbação Swap Aleatória: troca dois vértices aleatórios de posição.
     """
@@ -45,7 +44,7 @@ def swap_random(solucao: List[int]) -> List[int]:
     return solucao_cp
 
 
-def inversao_random(solucao: List[int]) -> List[int]:
+def inversao_random(solucao: list[int]) -> list[int]:
     """
     Perturbação Inversão Aleatória: inverte um segmento aleatório entre índices não adjacentes.
     """
@@ -56,10 +55,10 @@ def inversao_random(solucao: List[int]) -> List[int]:
 
 
 def intensified_shaking(
-    solucao_inicial: List[int],
-    buscas_locais: List[Callable[[List[int]], List[int]]],
+    solucao_inicial: list[int],
+    buscas_locais: list[Callable[[list[int]], list[int]]],
     k: int,
-) -> List[int]:
+) -> list[int]:
     """
     Aplica k vezes uma busca local / perturbação sorteada aleatoriamente.
     """
@@ -76,17 +75,17 @@ def intensified_shaking(
 
 
 def gvns(
-    solucao_inicial: List[int],
+    solucao_inicial: list[int],
     custo_inicial: float,
-    buscas_locais_perturbacao: List[Callable[[List[int]], List[int]]],
-    heuristicas_busca_local: List[Callable],
+    buscas_locais_perturbacao: list[Callable[[list[int]], list[int]]],
+    heuristicas_busca_local: list[Callable],
     vnd,
     grafo_np: MatrizCusto,
     seed: int,
     k_max: int = 3,
     max_iter: int = 20,
     verbose: bool = True,
-) -> Tuple[List[int], float]:
+) -> tuple[list[int], float]:
     """
     General Variable Neighborhood Search (GVNS).
     Combina perturbação aleatória (shaking) com busca local via VND.

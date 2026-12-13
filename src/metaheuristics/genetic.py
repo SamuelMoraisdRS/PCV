@@ -3,11 +3,11 @@ Genetic Algorithm (GA / Algoritmo Genético) for the Traveling Salesperson Probl
 Includes population initialization, selection, crossover, mutation, and renewal operators.
 """
 
-from typing import Callable, List, Tuple
 import os
 import random
 import time
-import numpy as np
+from collections.abc import Callable
+
 import pandas as pd
 
 from src.cost import (
@@ -19,7 +19,7 @@ from src.cost import (
 )
 
 
-def solucao_aleatoria(grafo: pd.DataFrame, vertice_inicial: int = 1) -> List[int]:
+def solucao_aleatoria(grafo: pd.DataFrame, vertice_inicial: int = 1) -> list[int]:
     """
     Gera uma rota válida aleatória iniciando e terminando em vertice_inicial.
     """
@@ -31,15 +31,15 @@ def solucao_aleatoria(grafo: pd.DataFrame, vertice_inicial: int = 1) -> List[int
 
 def criar_populacao(
     grafo: pd.DataFrame,
-    resultados_imb: List,
-    resultados_vmp: List,
-    resultados_imb_busca_local: List,
-    resultados_vmp_busca_local: List,
+    resultados_imb: list,
+    resultados_vmp: list,
+    resultados_imb_busca_local: list,
+    resultados_vmp_busca_local: list,
     indice: int,
     tamanho: int = 40,
     vertice_inicial: int = 1,
     verbose: bool = True,
-) -> List[Tuple[List[int], float]]:
+) -> list[tuple[list[int], float]]:
     """
     Cria a população inicial combinando as melhores soluções das heurísticas
     construtivas e de busca local com soluções aleatórias sem duplicatas.
@@ -102,7 +102,7 @@ def criar_populacao(
 # ==============================================================================
 
 
-def elitismo(populacao: List[Tuple[List[int], float]], num_pares: int) -> List[Tuple]:
+def elitismo(populacao: list[tuple[list[int], float]], num_pares: int) -> list[tuple]:
     """
     Seleção por Elitismo: emparelha cada um dos melhores indivíduos com outro
     selecionado aleatoriamente da elite para equilibrar pressão e diversidade.
@@ -110,8 +110,8 @@ def elitismo(populacao: List[Tuple[List[int], float]], num_pares: int) -> List[T
     populacao_ordenada = sorted(populacao, key=lambda x: x[1])
     genitores = []
 
-    for i in range(0, num_pares):
-        segundo_genitor = random.choice(range(0, num_pares))
+    for i in range(num_pares):
+        segundo_genitor = random.choice(range(num_pares))
         if segundo_genitor == i:
             opcoes = [j for j in range(num_pares) if j != i]
             if opcoes:
@@ -121,8 +121,8 @@ def elitismo(populacao: List[Tuple[List[int], float]], num_pares: int) -> List[T
 
 
 def torneio(
-    populacao: List[Tuple[List[int], float]], num_pares: int, tamanho_torneio: int = 3
-) -> List[Tuple]:
+    populacao: list[tuple[list[int], float]], num_pares: int, tamanho_torneio: int = 3
+) -> list[tuple]:
     """
     Seleção por Torneio: seleciona competidores aleatórios e escolhe o de menor custo.
     """
@@ -142,8 +142,8 @@ def torneio(
 
 
 def crossover_ox(
-    genitor_1: List[int], genitor_2: List[int]
-) -> Tuple[List[int], List[int]]:
+    genitor_1: list[int], genitor_2: list[int]
+) -> tuple[list[int], list[int]]:
     """
     Order Crossover (OX): preserva a ordem relativa e garante permutação válida.
     """
@@ -168,8 +168,8 @@ def crossover_ox(
 
 
 def crossover_1_ponto(
-    cromossomo_1: List[int], cromossomo_2: List[int]
-) -> Tuple[List[int], List[int]]:
+    cromossomo_1: list[int], cromossomo_2: list[int]
+) -> tuple[list[int], list[int]]:
     """
     Crossover de 1 Ponto com reparação para o PCV.
     """
@@ -199,14 +199,14 @@ def crossover_1_ponto(
 
 
 def crossover_uniforme(
-    genitor_1: List[int], genitor_2: List[int]
-) -> Tuple[List[int], List[int]]:
+    genitor_1: list[int], genitor_2: list[int]
+) -> tuple[list[int], list[int]]:
     """
     Crossover Uniforme adaptado para TSP.
     """
     offspring_1, offspring_2 = genitor_1[:], genitor_2[:]
-    genes_faltantes_1 = set(range(0, len(genitor_1)))
-    genes_faltantes_2 = set(range(0, len(genitor_1)))
+    genes_faltantes_1 = set(range(len(genitor_1)))
+    genes_faltantes_2 = set(range(len(genitor_1)))
 
     for i in range(1, len(offspring_1) - 1):
         if random.random() < 0.5:
@@ -225,8 +225,8 @@ def crossover_uniforme(
 
 
 def cruzamento(
-    fn_crossover: Callable, genitores: List[Tuple], grafo_np: MatrizCusto
-) -> List[Tuple[List[int], float]]:
+    fn_crossover: Callable, genitores: list[tuple], grafo_np: MatrizCusto
+) -> list[tuple[list[int], float]]:
     """
     Aplica operador de crossover a todos os pares de genitores e calcula o custo dos descendentes.
     """
@@ -250,10 +250,10 @@ def cruzamento(
 
 
 def mutacao_inversao(
-    cromossomos: List[Tuple[List[int], float]],
+    cromossomos: list[tuple[list[int], float]],
     probabilidade: float,
     grafo_np: MatrizCusto,
-) -> List[Tuple[List[int], float]]:
+) -> list[tuple[list[int], float]]:
     """
     inverte a ordem de um segmento da rota com atualização O(1)
     """
@@ -284,10 +284,10 @@ def mutacao_inversao(
 
 
 def mutacao_swap(
-    cromossomos: List[Tuple[List[int], float]],
+    cromossomos: list[tuple[list[int], float]],
     probabilidade: float,
     grafo_np: MatrizCusto,
-) -> List[Tuple[List[int], float]]:
+) -> list[tuple[list[int], float]]:
     """
     troca aleatoriamente dois vértices da rota com atualização O(1)
     """
@@ -319,10 +319,10 @@ def mutacao_swap(
 
 
 def renovacao_elitismo(
-    populacao_atual: List[Tuple[List[int], float]],
-    offspring: List[Tuple[List[int], float]],
+    populacao_atual: list[tuple[list[int], float]],
+    offspring: list[tuple[list[int], float]],
     num_populacao: int,
-) -> List[Tuple[List[int], float]]:
+) -> list[tuple[list[int], float]]:
     """
     Renovação por Elitismo: mantém os num_populacao melhores indivíduos combinando
     a população atual e os descendentes.
@@ -333,10 +333,10 @@ def renovacao_elitismo(
 
 
 def renovacao_torneio(
-    populacao_atual: List[Tuple[List[int], float]],
-    offspring: List[Tuple[List[int], float]],
+    populacao_atual: list[tuple[list[int], float]],
+    offspring: list[tuple[list[int], float]],
     num_populacao: int,
-) -> List[Tuple[List[int], float]]:
+) -> list[tuple[list[int], float]]:
     """
     Renovação por Torneio: seleciona num_populacao indivíduos por mini-torneios de tamanho 3.
     """
@@ -350,12 +350,12 @@ def renovacao_torneio(
 
 
 def renovacao_elitismo_parcial(
-    populacao_atual: List[Tuple[List[int], float]],
-    offspring: List[Tuple[List[int], float]],
+    populacao_atual: list[tuple[list[int], float]],
+    offspring: list[tuple[list[int], float]],
     num_populacao: int,
     n_elite: int = 2,
     tamanho_torneio: int = 3,
-) -> List[Tuple[List[int], float]]:
+) -> list[tuple[list[int], float]]:
     """
     Elitismo parcial: preserva os n_elite melhores indivíduos e preenche
     o restante por torneio a partir dos demais candidatos.
@@ -388,11 +388,11 @@ def renovacao_elitismo_parcial(
 
 
 def roleta(
-    populacao: List[Tuple[List[int], float]],
-    offspring: List[Tuple[List[int], float]],
+    populacao: list[tuple[list[int], float]],
+    offspring: list[tuple[list[int], float]],
     num_populacao: int,
     verbose: bool = False,
-) -> List[Tuple[List[int], float]]:
+) -> list[tuple[list[int], float]]:
     """
     Renovação por Roleta proporcional ao fitness invertido.
     """
@@ -421,7 +421,7 @@ def roleta(
 
 def algoritmo_genetico(
     grafo: pd.DataFrame,
-    populacao_inicial: List[Tuple[List[int], float]],
+    populacao_inicial: list[tuple[list[int], float]],
     numero_iteracoes: int = 100,
     taxa_mutacao: float = 0.4,
     mutacao: Callable = mutacao_inversao,
@@ -429,7 +429,7 @@ def algoritmo_genetico(
     cruzamento_fn: Callable = cruzamento,
     renovacao: Callable = renovacao_elitismo,
     crossover_operator: Callable = crossover_ox,
-) -> List[Tuple[List[int], float]]:
+) -> list[tuple[list[int], float]]:
     """
     Fluxo completo do Algoritmo Genético (GA).
     """
@@ -451,7 +451,7 @@ def algoritmo_genetico(
 def executar_problema(
     nome_problema: str,
     matriz: pd.DataFrame,
-    cromossomos: List[Tuple[List[int], float]],
+    cromossomos: list[tuple[list[int], float]],
     num_execucoes: int = 20,
     num_geracoes: int = 100,
     taxa_mutacao: float = 0.4,
@@ -461,7 +461,7 @@ def executar_problema(
     renovacao: Callable = renovacao_elitismo,
     crossover_operator: Callable = crossover_ox,
     pasta_resultados: str = "resultados_genetico",
-) -> Tuple[List[Tuple[List[int], float]], List[float]]:
+) -> tuple[list[tuple[list[int], float]], list[float]]:
     """
     Executa o GA repetidas vezes para um problema e salva o relatório em arquivo de texto.
     """
