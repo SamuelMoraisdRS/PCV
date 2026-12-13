@@ -230,6 +230,7 @@ def cruzamento(
     """
     Aplica operador de crossover a todos os pares de genitores e calcula o custo dos descendentes.
     """
+    d = preparar_matriz_custo(grafo_np)
     offsprings = []
     for g in genitores:
         genitor_1, genitor_2 = g
@@ -256,7 +257,9 @@ def mutacao_inversao(
     """
     inverte a ordem de um segmento da rota com atualização O(1)
     """
+    d = preparar_matriz_custo(grafo_np)
     novos_cromossomos = []
+
     for cromossomo_original_tuple in cromossomos:
         rota_orig, custo_orig = cromossomo_original_tuple
 
@@ -288,11 +291,14 @@ def mutacao_swap(
     """
     troca aleatoriamente dois vértices da rota com atualização O(1)
     """
+    d = preparar_matriz_custo(grafo_np)
     novos_cromossomos = []
+
     for cromossomo in cromossomos:
         rota_orig, custo_orig = cromossomo
 
         if random.random() < probabilidade:
+            caminho = list(rota_orig)
             gene_1, gene_2 = random.sample(range(1, len(caminho) - 1), 2)
             if custo_orig is not None:
                 novo_custo = float(custo_orig + delta_swap(caminho, gene_1, gene_2, d))
@@ -340,6 +346,44 @@ def renovacao_torneio(
         candidatos = random.choices(pop, k=3)
         escolhido = min(candidatos, key=lambda x: x[1])
         nova_populacao.append(escolhido)
+    return nova_populacao
+
+
+def renovacao_elitismo_parcial(
+    populacao_atual: List[Tuple[List[int], float]],
+    offspring: List[Tuple[List[int], float]],
+    num_populacao: int,
+    n_elite: int = 2,
+    tamanho_torneio: int = 3,
+) -> List[Tuple[List[int], float]]:
+    """
+    Elitismo parcial: preserva os n_elite melhores indivíduos e preenche
+    o restante por torneio a partir dos demais candidatos.
+    """
+    if num_populacao <= 0:
+        return []
+
+    candidatos = populacao_atual + offspring
+    if not candidatos:
+        return []
+
+    n_elite = max(0, min(n_elite, num_populacao, len(candidatos)))
+    ordenados = sorted(candidatos, key=lambda x: x[1])
+
+    # 1. Preserva a elite
+    nova_populacao = [(list(rota), custo) for rota, custo in ordenados[:n_elite]]
+
+    # 2. Restante dos candidatos para disputa
+    restantes = ordenados[n_elite:]
+    if not restantes:
+        return nova_populacao[:num_populacao]
+
+    while len(nova_populacao) < num_populacao:
+        k = min(tamanho_torneio, len(restantes))
+        competidores = random.sample(restantes, k=k)
+        vencedor_rota, vencedor_custo = min(competidores, key=lambda x: x[1])
+        nova_populacao.append((list(vencedor_rota), vencedor_custo))
+
     return nova_populacao
 
 
@@ -391,6 +435,9 @@ def algoritmo_genetico(
     """
     populacao_atual = list(populacao_inicial)
     grafo_np = grafo.to_numpy()
+    grafo_d = preparar_matriz_custo(grafo_np)
+    arg_cruz = grafo_d if cruzamento_fn is cruzamento else grafo_np
+    arg_mut = grafo_d if mutacao in (mutacao_inversao, mutacao_swap) else grafo_np
 
     for _ in range(numero_iteracoes):
         genitores = selecao(populacao_atual, len(populacao_atual))
