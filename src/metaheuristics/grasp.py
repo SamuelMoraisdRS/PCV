@@ -13,7 +13,7 @@ from typing import Callable, Dict, List, Tuple
 import numpy as np
 import pandas as pd
 
-from src.cost import calcular_custo
+from src.cost import preparar_matriz_custo
 from src.local_search import busca_local_pipe_vnd
 
 
@@ -174,13 +174,14 @@ def _grasp_loop(
     """
     melhor_solucao: List[int] | None = None
     melhor_custo = math.inf
+    grafo_d = preparar_matriz_custo(grafo_np)
 
     for _ in range(numero_iteracoes):
         solucao, custo = _construir_solucao_grasp(grafo_np, lrc, vertice_inicial)
 
         if heuristicas_busca_local is not None:
             solucao, custo, _, _ = busca_local_pipe_vnd(
-                solucao, custo, heuristicas_busca_local, grafo_np
+                solucao, custo, heuristicas_busca_local, grafo_d
             )
 
         if custo < melhor_custo:
@@ -201,18 +202,20 @@ def _construir_solucao_grasp(
     disponiveis = set(range(1, n + 1))
     disponiveis.discard(vertice_inicial)
     atual = vertice_inicial
+    custo = 0.0
 
     while len(disponiveis):
         lrc.reconstruir(atual, disponiveis, grafo_np)
         # print(f"Atual: {atual}")
         # print(f"Disponíveis: {disponiveis}")
         proxima = lrc.sortear()
+        custo += float(grafo_np[atual - 1, proxima - 1])
         solucao.append(proxima)
         disponiveis.discard(proxima)
         atual = proxima
 
+    custo += float(grafo_np[atual - 1, vertice_inicial - 1])
     solucao.append(vertice_inicial)
-    custo = calcular_custo(solucao, grafo_np)
     return solucao, custo
 
 

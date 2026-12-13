@@ -3,7 +3,13 @@ PCV (Problema do Caixeiro Viajante / Traveling Salesperson Problem) Framework.
 Organized implementation of constructive heuristics, local search, VND, GVNS, GA, and Memetic algorithms.
 """
 
-from src.cost import calcular_custo
+from src.cost import (
+    calcular_custo,
+    preparar_matriz_custo,
+    delta_swap,
+    delta_shift,
+    delta_inversao,
+)
 from src.constructive import vizinho_mais_proximo, insercao_mais_barata
 from src.local_search import (
     shift,
@@ -15,6 +21,7 @@ from src.local_search import (
     aplicar_problema_pipe_vnd,
     aplicar_problema_basic_vnd,
 )
+
 from src.wrappers import (
     m_vmp,
     m_imb,
@@ -26,6 +33,10 @@ from src.wrappers import (
 
 __all__ = [
     "calcular_custo",
+    "preparar_matriz_custo",
+    "delta_swap",
+    "delta_shift",
+    "delta_inversao",
     "vizinho_mais_proximo",
     "insercao_mais_barata",
     "shift",

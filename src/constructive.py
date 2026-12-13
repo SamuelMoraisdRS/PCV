@@ -51,13 +51,13 @@ def insercao_mais_barata(
     que causa o menor aumento de custo no ciclo.
     """
     vertices_restantes = set(grafo.index)
+    vertices_restantes.remove(vertice_inicial - 1)
 
-    # Vértice mais próximo ao inicial
-    v_mais_proximo = int(grafo[vertice_inicial].idxmin())
+    # Vértice mais próximo ao inicial (excluindo o próprio inicial)
+    v_mais_proximo = int(grafo[vertice_inicial].loc[list(vertices_restantes)].idxmin())
 
     # Ciclo inicial
     rota = [vertice_inicial, v_mais_proximo + 1, vertice_inicial]
-    vertices_restantes.remove(vertice_inicial - 1)
     vertices_restantes.remove(v_mais_proximo)
     vertices_inseridos = {vertice_inicial - 1, v_mais_proximo}
 

@@ -10,12 +10,13 @@ import time
 import numpy as np
 import pandas as pd
 
-from src.cost import calcular_custo
-
-
-# ==============================================================================
-# Geração de Soluções e População Inicial
-# ==============================================================================
+from src.cost import (
+    MatrizCusto,
+    calcular_custo,
+    delta_inversao,
+    delta_swap,
+    preparar_matriz_custo,
+)
 
 
 def solucao_aleatoria(grafo: pd.DataFrame, vertice_inicial: int = 1) -> List[int]:
@@ -77,10 +78,10 @@ def criar_populacao(
             vistos.add(tupla_nova)
             populacao_unica.append(nova_sol)
 
-    grafo_np = grafo.to_numpy()
+    grafo_d = preparar_matriz_custo(grafo.to_numpy())
     cromossomos = []
     for sol in populacao_unica:
-        custo = calcular_custo(sol, grafo_np)
+        custo = calcular_custo(sol, grafo_d)
         custo_valido = float(custo) if custo is not None else float("inf")
         cromossomos.append((sol, custo_valido))
 
@@ -224,7 +225,7 @@ def crossover_uniforme(
 
 
 def cruzamento(
-    fn_crossover: Callable, genitores: List[Tuple], grafo_np: np.ndarray
+    fn_crossover: Callable, genitores: List[Tuple], grafo_np: MatrizCusto
 ) -> List[Tuple[List[int], float]]:
     """
     Aplica operador de crossover a todos os pares de genitores e calcula o custo dos descendentes.
@@ -235,8 +236,8 @@ def cruzamento(
         off1, off2 = fn_crossover(genitor_1[0], genitor_2[0])
         offsprings.extend(
             [
-                (off1, calcular_custo(off1, grafo_np)),
-                (off2, calcular_custo(off2, grafo_np)),
+                (off1, calcular_custo(off1, d)),
+                (off2, calcular_custo(off2, d)),
             ]
         )
     return offsprings
@@ -250,22 +251,29 @@ def cruzamento(
 def mutacao_inversao(
     cromossomos: List[Tuple[List[int], float]],
     probabilidade: float,
-    grafo_np: np.ndarray,
+    grafo_np: MatrizCusto,
 ) -> List[Tuple[List[int], float]]:
     """
-    Mutação por Inversão: inverte a ordem de um segmento da rota.
+    inverte a ordem de um segmento da rota com atualização O(1)
     """
     novos_cromossomos = []
     for cromossomo_original_tuple in cromossomos:
-        cromossomo = list(cromossomo_original_tuple[0])
+        rota_orig, custo_orig = cromossomo_original_tuple
 
         if random.random() < probabilidade:
-            gene_1, gene_2 = random.sample(range(1, len(cromossomo) - 1), 2)
+            caminho = list(rota_orig)
+            gene_1, gene_2 = random.sample(range(1, len(caminho) - 1), 2)
             gene_inicio = min(gene_1, gene_2)
             gene_fim = max(gene_1, gene_2)
-            parte_invertida = cromossomo[gene_inicio:gene_fim][::-1]
-            novo = cromossomo[:gene_inicio] + parte_invertida + cromossomo[gene_fim:]
-            novos_cromossomos.append((novo, calcular_custo(novo, grafo_np)))
+            if custo_orig is not None:
+                novo_custo = float(
+                    custo_orig + delta_inversao(caminho, gene_inicio, gene_fim - 1, d)
+                )
+                caminho[gene_inicio:gene_fim] = reversed(caminho[gene_inicio:gene_fim])
+            else:
+                caminho[gene_inicio:gene_fim] = reversed(caminho[gene_inicio:gene_fim])
+                novo_custo = calcular_custo(caminho, d)
+            novos_cromossomos.append((caminho, novo_custo))
         else:
             novos_cromossomos.append(cromossomo_original_tuple)
 
@@ -275,20 +283,26 @@ def mutacao_inversao(
 def mutacao_swap(
     cromossomos: List[Tuple[List[int], float]],
     probabilidade: float,
-    grafo_np: np.ndarray,
+    grafo_np: MatrizCusto,
 ) -> List[Tuple[List[int], float]]:
     """
-    Mutação por Swap: troca aleatoriamente dois vértices da rota.
-    (Corrige bug do notebook original onde grafo_np() era invocado como função).
+    troca aleatoriamente dois vértices da rota com atualização O(1)
     """
     novos_cromossomos = []
     for cromossomo in cromossomos:
-        caminho = list(cromossomo[0])
+        rota_orig, custo_orig = cromossomo
 
         if random.random() < probabilidade:
             gene_1, gene_2 = random.sample(range(1, len(caminho) - 1), 2)
-            caminho[gene_1], caminho[gene_2] = caminho[gene_2], caminho[gene_1]
-        novos_cromossomos.append((caminho, calcular_custo(caminho, grafo_np)))
+            if custo_orig is not None:
+                novo_custo = float(custo_orig + delta_swap(caminho, gene_1, gene_2, d))
+                caminho[gene_1], caminho[gene_2] = caminho[gene_2], caminho[gene_1]
+            else:
+                caminho[gene_1], caminho[gene_2] = caminho[gene_2], caminho[gene_1]
+                novo_custo = calcular_custo(caminho, d)
+            novos_cromossomos.append((caminho, novo_custo))
+        else:
+            novos_cromossomos.append((list(rota_orig), custo_orig))
 
     return novos_cromossomos
 
@@ -380,8 +394,8 @@ def algoritmo_genetico(
 
     for _ in range(numero_iteracoes):
         genitores = selecao(populacao_atual, len(populacao_atual))
-        offsprings = cruzamento_fn(crossover_operator, genitores, grafo_np)
-        offsprings = mutacao(offsprings, taxa_mutacao, grafo_np)
+        offsprings = cruzamento_fn(crossover_operator, genitores, arg_cruz)
+        offsprings = mutacao(offsprings, taxa_mutacao, arg_mut)
         populacao_atual = renovacao(populacao_atual, offsprings, len(populacao_atual))
 
     return populacao_atual

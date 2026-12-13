@@ -15,6 +15,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from src.config import DEFAULT_RESULTS_DIR
+from src.cost import preparar_matriz_custo
 from src.data_loader import get_problem_instances
 from src.constructive import vizinho_mais_proximo, insercao_mais_barata
 from src.local_search import swap, shift, inversao, busca_local_primeira_melhoria
@@ -59,7 +60,7 @@ def executar_experimento_hc_bl(
         )
 
     for nome, grafo, idx in problemas_mapeados:
-        grafo_np = grafo.to_numpy()
+        grafo_d = preparar_matriz_custo(grafo.to_numpy())
 
         for hc_nome, hc_fn in heuristicas_construtivas:
             melhor_custo_hc = float("inf")
@@ -69,7 +70,7 @@ def executar_experimento_hc_bl(
                 t0 = time.perf_counter()
                 rota_init, custo_init = hc_fn(grafo, 1)
                 rota_final, custo_final = busca_local_primeira_melhoria(
-                    list(rota_init), custo_init, heuristica_bl, grafo_np
+                    list(rota_init), custo_init, heuristica_bl, grafo_d
                 )
                 tempo_total = time.perf_counter() - t0
 
