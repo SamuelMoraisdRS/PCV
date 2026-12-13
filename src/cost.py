@@ -1,29 +1,104 @@
 """
-Evaluation and cost calculation functions for TSP solutions.
+Evaluation and incremental cost calculation functions for TSP solutions.
 """
 
-from typing import List
+from typing import List, Sequence, Union
 import numpy as np
-import pandas as pd
+
+# NOTE : Usar em outros scripts
+MatrizCusto = Union[np.ndarray, List[List[float]]]
 
 
-def calcular_custo(solucao: List[int], grafo_np: np.ndarray) -> float:
+def preparar_matriz_custo(grafo: MatrizCusto) -> List[List[float]]:
     """
-    Optimized cost calculation using a NumPy 2D array.
-    Automatically accounts for the presence of a leading label column if present.
+    Transforma a matriz de distancias (Dataframe ou np.ndarray) para list[list[float]].
+    Deve ser mais eficiente.
     """
-    if len(solucao) <= 1:
+    if isinstance(grafo, np.ndarray):
+        if grafo.ndim == 2 and grafo.shape[1] == grafo.shape[0] + 1:
+            grafo_limpo = grafo[:, 1:]
+        else:
+            grafo_limpo = grafo
+        return grafo_limpo.tolist()
+    return grafo
+
+
+def calcular_custo(solucao: Sequence[int], grafo_np: MatrizCusto) -> float:
+    """
+    Calculo completo do custo de rota. Custo O(n).
+    """
+    n_pts = len(solucao)
+    if n_pts <= 1:
         return 0.0
 
-    # Guard in case the first non-distance column has not been stripped
-    if grafo_np.shape[1] == grafo_np.shape[0] + 1:
-        grafo_limpo = grafo_np[:, 1:]
-    else:
-        grafo_limpo = grafo_np
+    d = preparar_matriz_custo(grafo_np)
 
     custo = 0.0
-    for prox in range(1, len(solucao)):
-        v1 = solucao[prox - 1] - 1
-        v2 = solucao[prox] - 1
-        custo += grafo_limpo[v1, v2]
+    prev = solucao[0] - 1
+    for prox in range(1, n_pts):
+        cur = solucao[prox] - 1
+        custo += d[prev][cur]
+        prev = cur
     return float(custo)
+
+
+# Cálculo incremental de custos
+
+
+def delta_swap(solucao: Sequence[int], i: int, j: int, d: List[List[float]]) -> float:
+    """
+    Calcula custo da solução após o swap de forma incremental. Custo O(1); faz a diferença entre a adição e remoção da aresta
+    """
+    if i == j:
+        return 0.0
+    if i > j:
+        i, j = j, i
+
+    a, x, b = solucao[i - 1] - 1, solucao[i] - 1, solucao[i + 1] - 1
+    y, e = solucao[j] - 1, solucao[j + 1] - 1
+
+    if j == i + 1:
+        return (d[a][y] + d[y][x] + d[x][e]) - (d[a][x] + d[x][y] + d[y][e])
+
+    c = solucao[j - 1] - 1
+    return (d[a][y] + d[y][b] + d[c][x] + d[x][e]) - (
+        d[a][x] + d[x][b] + d[c][y] + d[y][e]
+    )
+
+
+def delta_shift(solucao: Sequence[int], i: int, j: int, d: List[List[float]]) -> float:
+    """
+    Calcula custo da solução após o shift de forma incremental. Custo O(1); faz a diferença entre a adição e remoção da aresta
+    """
+    if i == j:
+        return 0.0
+
+    u_prev, u, u_next = solucao[i - 1] - 1, solucao[i] - 1, solucao[i + 1] - 1
+    if i < j:
+        v, v_next = solucao[j] - 1, solucao[j + 1] - 1
+        return (d[u_prev][u_next] + d[v][u] + d[u][v_next]) - (
+            d[u_prev][u] + d[u][u_next] + d[v][v_next]
+        )
+
+    v_prev, v = solucao[j - 1] - 1, solucao[j] - 1
+    return (d[v_prev][u] + d[u][v] + d[u_prev][u_next]) - (
+        d[v_prev][v] + d[u_prev][u] + d[u][u_next]
+    )
+
+
+def delta_inversao(
+    solucao: Sequence[int],
+    idx_inicio: int,
+    idx_fim_inclusivo: int,
+    d: List[List[float]],
+) -> float:
+    """
+    Calcula custo da solução após o a inversão (2-opt) de forma incremental. Custo O(1); faz a diferença entre a adição e remoção
+    das arestas.
+    """
+    if idx_fim_inclusivo <= idx_inicio:
+        return 0.0
+
+    a, b = solucao[idx_inicio - 1] - 1, solucao[idx_inicio] - 1
+    c, e = solucao[idx_fim_inclusivo] - 1, solucao[idx_fim_inclusivo + 1] - 1
+    return (d[a][c] + d[b][e]) - (d[a][b] + d[c][e])
