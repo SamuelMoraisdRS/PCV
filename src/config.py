@@ -36,6 +36,7 @@ TAG_TO_ID = {tag: idx + 1 for idx, tag in enumerate(MAPPER_TAGS.values())}
 ID_TO_TAG = {v: k for k, v in TAG_TO_ID.items()}
 
 # Default Metaheuristic Parameters
+MAX_AVALIACOES = 1_000_000
 
 # GVNS
 GVNS_K_MAX = 3
