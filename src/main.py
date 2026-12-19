@@ -32,7 +32,7 @@ def main():
         choices=[
             "all",
             "hc_bl",
-            #"hc_buscas_locais",
+            # "hc_buscas_locais",
             "hc_pipe_vnd",
             "hc_basic_vnd",
             "hc_vnd",
@@ -44,38 +44,38 @@ def main():
             "consolidado",
         ],
         default="consolidado",
-        help="Experimento a ser executado (padrão: consolidado)"
+        help="Experimento a ser executado (padrão: consolidado)",
     )
     parser.add_argument(
         "--quick",
         action="store_true",
-        help="Modo de verificação rápida (executa instâncias menores com 2 seeds)"
+        help="Modo de verificação rápida (executa instâncias menores com 2 seeds)",
     )
     parser.add_argument(
         "--seeds",
         type=int,
         nargs="+",
         default=None,
-        help="Lista de seeds para metaheurísticas (padrão: 20 seeds de 1000 a 1019)"
+        help="Lista de seeds para metaheurísticas (padrão: 20 seeds de 1000 a 1019)",
     )
     parser.add_argument(
         "--instances",
         type=int,
         nargs="+",
         default=None,
-        help="IDs numéricos das instâncias (1 a 12)"
+        help="IDs numéricos das instâncias (1 a 12)",
     )
     parser.add_argument(
         "--excel",
         type=str,
         default=str(DEFAULT_EXCEL_PATH),
-        help=f"Caminho para o arquivo Excel do problema (padrão: {DEFAULT_EXCEL_PATH})"
+        help=f"Caminho para o arquivo Excel do problema (padrão: {DEFAULT_EXCEL_PATH})",
     )
     parser.add_argument(
         "--output",
         type=str,
         default=str(DEFAULT_RESULTS_DIR),
-        help=f"Diretório para salvar resultados (padrão: {DEFAULT_RESULTS_DIR})"
+        help=f"Diretório para salvar resultados (padrão: {DEFAULT_RESULTS_DIR})",
     )
 
     args = parser.parse_args()
@@ -88,7 +88,7 @@ def main():
 
     if args.quick:
         alvos_ids = [11, 12]
-        alvos_inst = [inst for inst in instancias_todas if inst[0] in ['km_6', 'min_6']]
+        alvos_inst = [inst for inst in instancias_todas if inst[0] in ["km_6", "min_6"]]
     elif args.instances:
         alvos_ids = args.instances
         alvos_inst = [inst for inst in instancias_todas if (inst[2] + 1) in alvos_ids]
@@ -108,16 +108,18 @@ def main():
     df_grasp = None
 
     if args.exp in ["all", "hc_bl"]:
-        print("\n>>> [1/6] Executando Heurísticas Construtivas + Buscas Locais (Individuais)...")
+        print(
+            "\n>>> [1/6] Executando Heurísticas Construtivas + Buscas Locais (Individuais)..."
+        )
         _, df_placar_bl, rotas_dict = executar_experimento_hc_bl(
             excel_path=excel_path, output_dir=out_dir, salvar_csv=True, verbose=True
         )
 
-   # if args.exp in ["all", "hc_buscas_locais"]:
-   #     print("\n>>> [2/7] Executando Heurísticas Construtivas + Buscas Locais Individuais...")
-   #     executar_experimento_hc_buscas_locais(
-   #         excel_path=excel_path, output_dir=out_dir, salvar_csv=True, verbose=True
-   #     )
+    # if args.exp in ["all", "hc_buscas_locais"]:
+    #     print("\n>>> [2/7] Executando Heurísticas Construtivas + Buscas Locais Individuais...")
+    #     executar_experimento_hc_buscas_locais(
+    #         excel_path=excel_path, output_dir=out_dir, salvar_csv=True, verbose=True
+    #     )
 
     if args.exp in ["all", "hc_pipe_vnd"]:
         print("\n>>> [2/6] Executando Heurísticas Construtivas + Pipe-VND...")
@@ -140,19 +142,21 @@ def main():
             excel_path=excel_path,
             output_dir=out_dir,
             salvar_csv=True,
-            verbose=True
+            verbose=True,
         )
 
     if args.exp in ["all", "ga_memetico"]:
         print("\n>>> [5/6] Executando GA vs Memético...")
-        _, df_ga_memetico = executar_experimento_ga_memetico(
-            instancias_selecionadas=alvos_inst,
-            seeds=seeds,
-            rotas_dict=rotas_dict,
-            excel_path=excel_path,
-            output_dir=out_dir,
-            salvar_csv=True,
-            verbose=True
+        resultados_ga_memetico, df_ga_memetico, df_ga, gf_memetico = (
+            executar_experimento_ga_memetico(
+                instancias_selecionadas=alvos_inst,
+                seeds=seeds,
+                rotas_dict=rotas_dict,
+                excel_path=excel_path,
+                output_dir=out_dir,
+                salvar_csv=True,
+                verbose=True,
+            )
         )
 
     if args.exp in ["all", "grasp", "grasp_mean", "grasp_m_a"]:
@@ -171,7 +175,7 @@ def main():
             excel_path=excel_path,
             output_dir=out_dir,
             salvar_csv=True,
-            verbose=True
+            verbose=True,
         )
 
     if args.exp in ["all", "consolidado"]:
@@ -183,10 +187,21 @@ def main():
             df_ga_memetico=df_ga_memetico,
             output_dir=out_dir,
             salvar=True,
-            verbose=True
+            verbose=True,
         )
         print("\n--- Resumo Final Consolidado ---")
-        print(df_cons[['Instância', 'HC+BL Melhor', 'HC+VND Melhor', 'GA Melhor', 'Memético Melhor', 'GVNS Melhor']])
+        print(
+            df_cons[
+                [
+                    "Instância",
+                    "HC+BL Melhor",
+                    "HC+VND Melhor",
+                    "GA Melhor",
+                    "Memético Melhor",
+                    "GVNS Melhor",
+                ]
+            ]
+        )
 
     print("\nConcluído com sucesso!")
 

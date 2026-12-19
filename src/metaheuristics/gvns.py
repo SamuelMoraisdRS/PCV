@@ -7,7 +7,8 @@ from typing import Callable, List, Tuple
 import random
 import numpy as np
 
-from src.cost import MatrizCusto, calcular_custo, preparar_matriz_custo
+from src.config import MAX_AVALIACOES
+from src.cost import AvaliadorCusto, LimiteAvaliacoesExcedido, MatrizCusto
 from src.local_search import busca_local_basic_vnd
 
 
@@ -84,39 +85,65 @@ def gvns(
     grafo_np: MatrizCusto,
     seed: int,
     k_max: int = 3,
-    max_iter: int = 20,
+    max_iter_sem_melhoria: int | None = None,
+    n_avaliacoes: int = MAX_AVALIACOES,
     verbose: bool = True,
 ) -> Tuple[List[int], float]:
     """
     General Variable Neighborhood Search (GVNS).
     Combina perturbação aleatória (shaking) com busca local via VND.
-    Recebe VND como parametro
+    Para ao atingir n_avaliacoes ou max_iter_sem_melhoria (quando especificado).
     """
     random.seed(seed)
     np.random.seed(seed)
 
     melhor_caminho = list(solucao_inicial)
     melhor_custo = custo_inicial
-    grafo_d = preparar_matriz_custo(grafo_np)
+    avaliador = AvaliadorCusto(grafo_np, max_avaliacoes=n_avaliacoes)
 
-    for iter_idx in range(max_iter):
-        if verbose:
-            print(f"loop principal iteracao {iter_idx}")
+    iter_idx = 0
+    iter_sem_melhoria = 0
+    while not avaliador.esgotado:
+        if (
+            max_iter_sem_melhoria is not None
+            and iter_sem_melhoria >= max_iter_sem_melhoria
+        ):
+            print("Break da melhoria")
+            break
+
+        melhorou_iteracao = False
         k = 1
-        while k <= k_max:
+        while k <= k_max and not avaliador.esgotado:
             solucao_p = list(melhor_caminho)
             solucao_p = intensified_shaking(solucao_p, buscas_locais_perturbacao, k)
-            custo_p = calcular_custo(solucao_p, grafo_d)
+            try:
+                custo_p = avaliador.calcular_custo(solucao_p)
+            except LimiteAvaliacoesExcedido:
+                print("Estorou avaliações")
+                break
 
             solucao_vizinha, custo_vizinho, _, _ = vnd(
-                solucao_p, custo_p, heuristicas_busca_local, grafo_d
+                solucao_p,
+                custo_p,
+                heuristicas_busca_local,
+                avaliador.d,
+                avaliador=avaliador,
             )
 
-            if custo_vizinho < melhor_custo:
+            if custo_vizinho < melhor_custo - 1e-9:
                 melhor_caminho = list(solucao_vizinha)
                 melhor_custo = custo_vizinho
                 k = 1
+                melhorou_iteracao = True
             else:
                 k += 1
 
+        if melhorou_iteracao:
+            iter_sem_melhoria = 0
+        else:
+            iter_sem_melhoria += 1
+        iter_idx += 1
+
+    # print(f"Esgotou: {avaliador.esgotado}")
+    # print(f"Avaliacoes: {avaliador.avaliacoes}")
     return melhor_caminho, melhor_custo

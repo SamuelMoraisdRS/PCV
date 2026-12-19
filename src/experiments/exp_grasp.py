@@ -18,7 +18,7 @@ import pandas as pd
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
-from src.config import DEFAULT_RESULTS_DIR, SEEDS
+from src.config import DEFAULT_RESULTS_DIR, MAX_AVALIACOES, SEEDS
 from src.data_loader import get_problem_instances
 from src.local_search import swap, shift, inversao, busca_local_pipe_vnd
 from src.metaheuristics.grasp import grasp_alpha, grasp_mean, grasp_mean_alpha
@@ -26,12 +26,10 @@ from src.metaheuristics.grasp import grasp_alpha, grasp_mean, grasp_mean_alpha
 # Defaults (recomendado mover para src/config.py)
 try:
     from src.config import (
-        GRASP_NUMERO_ITERACOES,
         GRASP_ALPHA_CLASSIC,
         GRASP_ALPHA_MEAN,
     )
 except ImportError:
-    GRASP_NUMERO_ITERACOES = 100
     GRASP_ALPHA_CLASSIC = 0.15
     GRASP_ALPHA_MEAN = 0.3
 
@@ -58,7 +56,8 @@ def executar_experimento_grasp(
     variantes: Dict[str, float | None] | None = None,
     seeds: List[int] | None = None,
     alvos_ids: List[int] | None = None,
-    numero_iteracoes: int = GRASP_NUMERO_ITERACOES,
+    max_iter_sem_melhoria: int | None = None,
+    n_avaliacoes: int = MAX_AVALIACOES,
     usar_busca_local: bool = True,
     excel_path: str | Path | None = None,
     output_dir: str | Path | None = None,
@@ -75,7 +74,8 @@ def executar_experimento_grasp(
     - seeds: lista de seeds. Se None, usa SEEDS do config (1000-1019).
       IMPORTANTE: use o MESMO conjunto para todas as variantes (pareamento).
     - alvos_ids: IDs (1 a 12) a executar. Se None, executa todos.
-    - numero_iteracoes: iterações internas do GRASP.
+    - max_iter_sem_melhoria: limite de iterações consecutivas sem melhoria (None = sem limite).
+    - n_avaliacoes: orçamento máximo de avaliações da função objetivo.
     - usar_busca_local: se True, aplica Pipe-VND após cada construção.
     """
     out_dir = Path(output_dir or DEFAULT_RESULTS_DIR)
@@ -146,7 +146,8 @@ def executar_experimento_grasp(
                 np.random.seed(seed)
 
                 kwargs = dict(
-                    numero_iteracoes=numero_iteracoes,
+                    max_iter_sem_melhoria=max_iter_sem_melhoria,
+                    n_avaliacoes=n_avaliacoes,
                     vertice_inicial=1,
                     heuristicas_busca_local=heuristicas_bl,
                 )
@@ -279,8 +280,12 @@ if __name__ == "__main__":
         help="Lista de seeds personalizadas."
     )
     parser.add_argument(
-        "--iteracoes", type=int, default=GRASP_NUMERO_ITERACOES,
-        help=f"Iterações internas do GRASP (padrão: {GRASP_NUMERO_ITERACOES})."
+        "--iteracoes-sem-melhoria", type=int, default=None,
+        help="Iterações consecutivas sem melhoria no GRASP (padrão: None = sem limite)."
+    )
+    parser.add_argument(
+        "--avaliacoes", type=int, default=MAX_AVALIACOES,
+        help=f"Orçamento máximo de avaliações (padrão: {MAX_AVALIACOES})."
     )
     parser.add_argument(
         "--sem-busca-local", action="store_true",
@@ -321,7 +326,8 @@ if __name__ == "__main__":
         variantes=variantes,
         seeds=s,
         alvos_ids=alvos,
-        numero_iteracoes=args.iteracoes,
+        max_iter_sem_melhoria=args.iteracoes_sem_melhoria,
+        n_avaliacoes=args.avaliacoes,
         usar_busca_local=not args.sem_busca_local,
     )
 

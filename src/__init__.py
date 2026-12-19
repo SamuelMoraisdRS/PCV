@@ -4,6 +4,8 @@ Organized implementation of constructive heuristics, local search, VND, GVNS, GA
 """
 
 from src.cost import (
+    AvaliadorCusto,
+    LimiteAvaliacoesExcedido,
     calcular_custo,
     preparar_matriz_custo,
     delta_swap,
@@ -32,6 +34,8 @@ from src.wrappers import (
 )
 
 __all__ = [
+    "AvaliadorCusto",
+    "LimiteAvaliacoesExcedido",
     "calcular_custo",
     "preparar_matriz_custo",
     "delta_swap",

@@ -10,7 +10,10 @@ import time
 import numpy as np
 import pandas as pd
 
+from src.config import MAX_AVALIACOES
 from src.cost import (
+    AvaliadorCusto,
+    LimiteAvaliacoesExcedido,
     MatrizCusto,
     calcular_custo,
     delta_inversao,
@@ -19,6 +22,7 @@ from src.cost import (
 )
 
 
+# TODO : Rever a geracao de soluções
 def solucao_aleatoria(grafo: pd.DataFrame, vertice_inicial: int = 1) -> List[int]:
     """
     Gera uma rota válida aleatória iniciando e terminando em vertice_inicial.
@@ -225,22 +229,34 @@ def crossover_uniforme(
 
 
 def cruzamento(
-    fn_crossover: Callable, genitores: List[Tuple], grafo_np: MatrizCusto
+    fn_crossover: Callable,
+    genitores: List[Tuple],
+    grafo_np: MatrizCusto,
+    avaliador: AvaliadorCusto | None = None,
 ) -> List[Tuple[List[int], float]]:
     """
     Aplica operador de crossover a todos os pares de genitores e calcula o custo dos descendentes.
     """
-    d = preparar_matriz_custo(grafo_np)
+    d = avaliador.d if avaliador is not None else preparar_matriz_custo(grafo_np)
     offsprings = []
-    for g in genitores:
-        genitor_1, genitor_2 = g
-        off1, off2 = fn_crossover(genitor_1[0], genitor_2[0])
-        offsprings.extend(
-            [
-                (off1, calcular_custo(off1, d)),
-                (off2, calcular_custo(off2, d)),
-            ]
-        )
+    try:
+        for g in genitores:
+            genitor_1, genitor_2 = g
+            off1, off2 = fn_crossover(genitor_1[0], genitor_2[0])
+            custo1 = (
+                avaliador.calcular_custo(off1)
+                if avaliador is not None
+                else calcular_custo(off1, d)
+            )
+            offsprings.append((off1, custo1))
+            custo2 = (
+                avaliador.calcular_custo(off2)
+                if avaliador is not None
+                else calcular_custo(off2, d)
+            )
+            offsprings.append((off2, custo2))
+    except LimiteAvaliacoesExcedido:
+        pass
     return offsprings
 
 
@@ -253,14 +269,15 @@ def mutacao_inversao(
     cromossomos: List[Tuple[List[int], float]],
     probabilidade: float,
     grafo_np: MatrizCusto,
+    avaliador: AvaliadorCusto | None = None,
 ) -> List[Tuple[List[int], float]]:
     """
     inverte a ordem de um segmento da rota com atualização O(1)
     """
-    d = preparar_matriz_custo(grafo_np)
+    d = avaliador.d if avaliador is not None else preparar_matriz_custo(grafo_np)
     novos_cromossomos = []
 
-    for cromossomo_original_tuple in cromossomos:
+    for idx, cromossomo_original_tuple in enumerate(cromossomos):
         rota_orig, custo_orig = cromossomo_original_tuple
 
         if random.random() < probabilidade:
@@ -268,14 +285,29 @@ def mutacao_inversao(
             gene_1, gene_2 = random.sample(range(1, len(caminho) - 1), 2)
             gene_inicio = min(gene_1, gene_2)
             gene_fim = max(gene_1, gene_2)
-            if custo_orig is not None:
-                novo_custo = float(
-                    custo_orig + delta_inversao(caminho, gene_inicio, gene_fim - 1, d)
-                )
-                caminho[gene_inicio:gene_fim] = reversed(caminho[gene_inicio:gene_fim])
-            else:
-                caminho[gene_inicio:gene_fim] = reversed(caminho[gene_inicio:gene_fim])
-                novo_custo = calcular_custo(caminho, d)
+            try:
+                if custo_orig is not None:
+                    delta = (
+                        avaliador.delta_inversao(caminho, gene_inicio, gene_fim - 1)
+                        if avaliador is not None
+                        else delta_inversao(caminho, gene_inicio, gene_fim - 1, d)
+                    )
+                    novo_custo = float(custo_orig + delta)
+                    caminho[gene_inicio:gene_fim] = reversed(
+                        caminho[gene_inicio:gene_fim]
+                    )
+                else:
+                    caminho[gene_inicio:gene_fim] = reversed(
+                        caminho[gene_inicio:gene_fim]
+                    )
+                    novo_custo = (
+                        avaliador.calcular_custo(caminho)
+                        if avaliador is not None
+                        else calcular_custo(caminho, d)
+                    )
+            except LimiteAvaliacoesExcedido:
+                novos_cromossomos.extend(cromossomos[idx:])
+                break
             novos_cromossomos.append((caminho, novo_custo))
         else:
             novos_cromossomos.append(cromossomo_original_tuple)
@@ -287,25 +319,39 @@ def mutacao_swap(
     cromossomos: List[Tuple[List[int], float]],
     probabilidade: float,
     grafo_np: MatrizCusto,
+    avaliador: AvaliadorCusto | None = None,
 ) -> List[Tuple[List[int], float]]:
     """
     troca aleatoriamente dois vértices da rota com atualização O(1)
     """
-    d = preparar_matriz_custo(grafo_np)
+    d = avaliador.d if avaliador is not None else preparar_matriz_custo(grafo_np)
     novos_cromossomos = []
 
-    for cromossomo in cromossomos:
+    for idx, cromossomo in enumerate(cromossomos):
         rota_orig, custo_orig = cromossomo
 
         if random.random() < probabilidade:
             caminho = list(rota_orig)
             gene_1, gene_2 = random.sample(range(1, len(caminho) - 1), 2)
-            if custo_orig is not None:
-                novo_custo = float(custo_orig + delta_swap(caminho, gene_1, gene_2, d))
-                caminho[gene_1], caminho[gene_2] = caminho[gene_2], caminho[gene_1]
-            else:
-                caminho[gene_1], caminho[gene_2] = caminho[gene_2], caminho[gene_1]
-                novo_custo = calcular_custo(caminho, d)
+            try:
+                if custo_orig is not None:
+                    delta = (
+                        avaliador.delta_swap(caminho, gene_1, gene_2)
+                        if avaliador is not None
+                        else delta_swap(caminho, gene_1, gene_2, d)
+                    )
+                    novo_custo = float(custo_orig + delta)
+                    caminho[gene_1], caminho[gene_2] = caminho[gene_2], caminho[gene_1]
+                else:
+                    caminho[gene_1], caminho[gene_2] = caminho[gene_2], caminho[gene_1]
+                    novo_custo = (
+                        avaliador.calcular_custo(caminho)
+                        if avaliador is not None
+                        else calcular_custo(caminho, d)
+                    )
+            except LimiteAvaliacoesExcedido:
+                novos_cromossomos.extend(cromossomos[idx:])
+                break
             novos_cromossomos.append((caminho, novo_custo))
         else:
             novos_cromossomos.append((list(rota_orig), custo_orig))
@@ -422,29 +468,48 @@ def roleta(
 def algoritmo_genetico(
     grafo: pd.DataFrame,
     populacao_inicial: List[Tuple[List[int], float]],
-    numero_iteracoes: int = 100,
+    numero_geracoes: int | None = None,
     taxa_mutacao: float = 0.4,
     mutacao: Callable = mutacao_inversao,
     selecao: Callable = elitismo,
     cruzamento_fn: Callable = cruzamento,
     renovacao: Callable = renovacao_elitismo,
     crossover_operator: Callable = crossover_ox,
+    n_avaliacoes: int = MAX_AVALIACOES,
 ) -> List[Tuple[List[int], float]]:
     """
     Fluxo completo do Algoritmo Genético (GA).
+    Para ao atingir n_avaliacoes ou numero_geracoes (quando especificado).
     """
     populacao_atual = list(populacao_inicial)
     grafo_np = grafo.to_numpy()
-    grafo_d = preparar_matriz_custo(grafo_np)
-    arg_cruz = grafo_d if cruzamento_fn is cruzamento else grafo_np
-    arg_mut = grafo_d if mutacao in (mutacao_inversao, mutacao_swap) else grafo_np
+    avaliador = AvaliadorCusto(grafo_np, max_avaliacoes=n_avaliacoes)
+    arg_cruz = avaliador.d if cruzamento_fn is cruzamento else grafo_np
+    arg_mut = avaliador.d if mutacao in (mutacao_inversao, mutacao_swap) else grafo_np
 
-    for _ in range(numero_iteracoes):
+    geracao = 0
+    while not avaliador.esgotado:
+        if numero_geracoes is not None and geracao >= numero_geracoes:
+            break
         genitores = selecao(populacao_atual, len(populacao_atual))
-        offsprings = cruzamento_fn(crossover_operator, genitores, arg_cruz)
-        offsprings = mutacao(offsprings, taxa_mutacao, arg_mut)
-        populacao_atual = renovacao(populacao_atual, offsprings, len(populacao_atual))
+        offsprings = (
+            cruzamento_fn(crossover_operator, genitores, arg_cruz, avaliador=avaliador)
+            if cruzamento_fn is cruzamento
+            else cruzamento_fn(crossover_operator, genitores, arg_cruz)
+        )
+        if not avaliador.esgotado:
+            offsprings = (
+                mutacao(offsprings, taxa_mutacao, arg_mut, avaliador=avaliador)
+                if mutacao in (mutacao_inversao, mutacao_swap)
+                else mutacao(offsprings, taxa_mutacao, arg_mut)
+            )
+        if offsprings:
+            populacao_atual = renovacao(
+                populacao_atual, offsprings, len(populacao_atual)
+            )
+        geracao += 1
 
+    print(f"Numero de geracoes: {geracao}")
     return populacao_atual
 
 
@@ -453,13 +518,14 @@ def executar_problema(
     matriz: pd.DataFrame,
     cromossomos: List[Tuple[List[int], float]],
     num_execucoes: int = 20,
-    num_geracoes: int = 100,
+    num_geracoes: int | None = None,
     taxa_mutacao: float = 0.4,
     mutacao: Callable = mutacao_inversao,
     selecao: Callable = elitismo,
     cruzamento_fn: Callable = cruzamento,
     renovacao: Callable = renovacao_elitismo,
     crossover_operator: Callable = crossover_ox,
+    n_avaliacoes: int = MAX_AVALIACOES,
     pasta_resultados: str = "resultados_genetico",
 ) -> Tuple[List[Tuple[List[int], float]], List[float]]:
     """
@@ -474,13 +540,14 @@ def executar_problema(
         resultado = algoritmo_genetico(
             grafo=matriz,
             populacao_inicial=cromossomos,
-            numero_iteracoes=num_geracoes,
+            numero_geracoes=num_geracoes,
             taxa_mutacao=taxa_mutacao,
             mutacao=mutacao,
             selecao=selecao,
             cruzamento_fn=cruzamento_fn,
             renovacao=renovacao,
             crossover_operator=crossover_operator,
+            n_avaliacoes=n_avaliacoes,
         )
         fim = time.perf_counter()
         tempos.append(fim - inicio)
@@ -501,7 +568,11 @@ def executar_problema(
         f.write(f"RESULTADOS - {nome_problema}\n")
         f.write("CONFIGURAÇÃO:\n")
         f.write(f"  Número de execuções: {num_execucoes}\n")
-        f.write(f"  Gerações por execução: {num_geracoes}\n")
+        f.write(
+            f"  Gerações por execução: "
+            f"{num_geracoes if num_geracoes is not None else 'sem limite (por avaliações)'}\n"
+        )
+        f.write(f"  Máximo de avaliações: {n_avaliacoes}\n")
         f.write(f"  Taxa de mutação: {taxa_mutacao}\n")
         f.write(f"{'=' * 60}\nESTATÍSTICAS GERAIS\n{'=' * 60}\n")
         f.write(f"Melhor caminho encontrado: {melhores[0][0]}\n")
