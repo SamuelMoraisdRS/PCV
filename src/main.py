@@ -208,7 +208,10 @@ def main():
             df_ga_memetico = pd.read_csv(
                 out_dir / "resultados_comparativo_ga_memetico.csv"
             )
-        if df_grasp is None and (out_dir / "resultados_experimentais_grasp.csv").exists():
+        if (
+            df_grasp is None
+            and (out_dir / "resultados_experimentais_grasp.csv").exists()
+        ):
             df_grasp = pd.read_csv(out_dir / "resultados_experimentais_grasp.csv")
 
         df_cons = consolidar_resultados(
@@ -362,7 +365,9 @@ def _gerar_consolidado_compacto(
                     "Melhor Valor": round(r["melhor"], 2),
                     "Valor Médio": round(r["media"], 2),
                     "Desvio Padrão": round(r["desvio"], 2),
-                    "Vezes Melhor Conhecido": r["freq_local"] if atingiu_conhecido else 0,
+                    "Vezes Melhor Conhecido": r["freq_local"]
+                    if atingiu_conhecido
+                    else 0,
                     "Vezes Ótimo Local": r["freq_local"],
                 }
             )

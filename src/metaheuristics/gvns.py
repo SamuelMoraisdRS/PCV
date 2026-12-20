@@ -8,7 +8,13 @@ import random
 import numpy as np
 
 from src.config import MAX_AVALIACOES
-from src.cost import AvaliadorCusto, LimiteAvaliacoesExcedido, MatrizCusto
+from src.cost import (
+    AvaliadorCusto,
+    LimiteAvaliacoesExcedido,
+    MatrizCusto,
+    calcular_custo,
+    preparar_matriz_custo,
+)
 from src.local_search import busca_local_basic_vnd
 
 
@@ -83,23 +89,28 @@ def gvns(
     heuristicas_busca_local: List[Callable],
     vnd,
     grafo_np: MatrizCusto,
-    seed: int,
+    seed: int | None = None,
     k_max: int = 3,
     max_iter_sem_melhoria: int | None = None,
     n_avaliacoes: int = MAX_AVALIACOES,
+    avaliador: AvaliadorCusto | None = None,
     verbose: bool = True,
 ) -> Tuple[List[int], float]:
     """
     General Variable Neighborhood Search (GVNS).
     Combina perturbação aleatória (shaking) com busca local via VND.
     Para ao atingir n_avaliacoes ou max_iter_sem_melhoria (quando especificado).
+    Recebe VND como parametro. Quando `avaliador` é fornecido, respeita o
+    orçamento de avaliações compartilhado.
     """
-    random.seed(seed)
-    np.random.seed(seed)
+    if seed is not None:
+        random.seed(seed)
+        np.random.seed(seed)
 
     melhor_caminho = list(solucao_inicial)
     melhor_custo = custo_inicial
     avaliador = AvaliadorCusto(grafo_np, max_avaliacoes=n_avaliacoes)
+    grafo_d = avaliador.d if avaliador is not None else preparar_matriz_custo(grafo_np)
 
     iter_idx = 0
     iter_sem_melhoria = 0
