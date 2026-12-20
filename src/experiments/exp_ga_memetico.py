@@ -23,9 +23,7 @@ if __name__ == "__main__":
 
 from src.config import DEFAULT_RESULTS_DIR, SEEDS
 from src.data_loader import get_problem_instances
-from src.metaheuristics.genetic import criar_populacao
 from src.wrappers import m_ga, m_memetico
-from src.experiments.exp_hc_bl import executar_experimento_hc_bl
 
 
 def executar_experimento_ga_memetico(
@@ -56,18 +54,7 @@ def executar_experimento_ga_memetico(
 
     instancias_todas, _, _ = get_problem_instances(excel_path)
     instancias = instancias_selecionadas or instancias_todas
-
-    # Se rotas das heurísticas construtivas não foram fornecidas,
-    # executa HC + BL para compor a população inicial.
-    if rotas_dict is None:
-        if verbose:
-            print(
-                "Calculando soluções base de HC + BL para compor população inicial..."
-            )
-
-        _, _, rotas_dict = executar_experimento_hc_bl(
-            excel_path=excel_path, output_dir=out_dir, salvar_csv=False, verbose=False
-        )
+    _ = rotas_dict  # mantido por compatibilidade de assinatura
 
     resultados = {}
 
@@ -99,25 +86,14 @@ def executar_experimento_ga_memetico(
         }
 
         for s_idx, seed in enumerate(seeds):
+            # --------------------------------------------------
+            # Algoritmo Genético (geração da população contabilizada)
+            # --------------------------------------------------
             np.random.seed(seed)
             random.seed(seed)
 
-            populacao = criar_populacao(
-                matriz,
-                resultados_imb=rotas_dict["resultados_imb"],
-                resultados_vmp=rotas_dict["resultados_vmp"],
-                resultados_imb_busca_local=rotas_dict["resultados_imb_busca_local"],
-                resultados_vmp_busca_local=rotas_dict["resultados_vmp_busca_local"],
-                indice=idx,
-                verbose=False,
-            )
-
-            # --------------------------------------------------
-            # Algoritmo Genético
-            # --------------------------------------------------
-
             t0 = time.perf_counter()
-            melhor_ind_ga = m_ga(matriz, populacao)
+            melhor_ind_ga = m_ga(matriz)
             tempo_ga = time.perf_counter() - t0
 
             custo_ga = float(melhor_ind_ga[1])
@@ -136,11 +112,13 @@ def executar_experimento_ga_memetico(
                 resultados[tag]["GA"]["melhor_rota"] = rota_ga
 
             # --------------------------------------------------
-            # Algoritmo Memético
+            # Algoritmo Memético (geração da população contabilizada)
             # --------------------------------------------------
+            np.random.seed(seed)
+            random.seed(seed)
 
             t0 = time.perf_counter()
-            melhor_ind_mem = m_memetico(matriz, populacao, verbose=False)
+            melhor_ind_mem = m_memetico(matriz, verbose=False)
             tempo_mem = time.perf_counter() - t0
 
             custo_mem = float(melhor_ind_mem[1])
