@@ -53,7 +53,7 @@ def m_imb_bl(grafo: pd.DataFrame) -> tuple[list[int], float]:
 
 def m_ga(
     grafo: pd.DataFrame,
-    populacao: list[tuple[list[int], float]],
+    populacao: list[tuple[list[int], float]] | None = None,
     numero_geracoes: int | None = None,
     n_avaliacoes: int = MAX_AVALIACOES,
 ) -> tuple[list[int], float]:
@@ -74,7 +74,7 @@ def m_ga(
 
 def m_memetico(
     grafo: pd.DataFrame,
-    populacao: list[tuple[list[int], float]],
+    populacao: list[tuple[list[int], float]] | None = None,
     verbose: bool = False,
     numero_geracoes: int | None = None,
     n_avaliacoes: int = MAX_AVALIACOES,

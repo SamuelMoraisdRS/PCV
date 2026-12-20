@@ -10,7 +10,8 @@ import time
 import numpy as np
 import pandas as pd
 
-from src.config import MAX_AVALIACOES
+from src.config import GA_POP_SIZE, MAX_AVALIACOES
+from src.constructive import insercao_mais_barata, vizinho_mais_proximo
 from src.cost import (
     AvaliadorCusto,
     LimiteAvaliacoesExcedido,
@@ -20,6 +21,7 @@ from src.cost import (
     delta_swap,
     preparar_matriz_custo,
 )
+from src.metaheuristics.grasp import LRCAlpha, _construir_solucao_grasp
 
 
 # TODO : Rever a geracao de soluções
@@ -35,65 +37,86 @@ def solucao_aleatoria(grafo: pd.DataFrame, vertice_inicial: int = 1) -> List[int
 
 def criar_populacao(
     grafo: pd.DataFrame,
-    resultados_imb: List,
-    resultados_vmp: List,
-    resultados_imb_busca_local: List,
-    resultados_vmp_busca_local: List,
-    indice: int,
-    tamanho: int = 40,
+    tamanho: int = GA_POP_SIZE,
     vertice_inicial: int = 1,
+    n_grasp: int = 28,
+    avaliador: AvaliadorCusto | None = None,
     verbose: bool = True,
 ) -> List[Tuple[List[int], float]]:
     """
-    Cria a população inicial combinando as melhores soluções das heurísticas
-    construtivas e de busca local com soluções aleatórias sem duplicatas.
+    Cria a população inicial estratificada sem duplicatas:
+    - 2 soluções das heurísticas construtivas (VMP e IMB)
+    - n_grasp (padrão 28) soluções geradas com _construir_solucao_grasp
+    - restante preenchido com soluções aleatórias
+
+    Quando `avaliador` é fornecido, todas as avaliações são contabilizadas
+    no orçamento de avaliações.
     """
-    candidatas = [
-        resultados_imb[indice] if indice < len(resultados_imb) else None,
-        resultados_vmp[indice] if indice < len(resultados_vmp) else None,
-        resultados_imb_busca_local[indice]
-        if indice < len(resultados_imb_busca_local)
-        else None,
-        resultados_vmp_busca_local[indice]
-        if indice < len(resultados_vmp_busca_local)
-        else None,
-    ]
-    candidatas_validas = [c for c in candidatas if c is not None]
+    grafo_np = grafo.to_numpy()
+    d = avaliador.d if avaliador is not None else preparar_matriz_custo(grafo_np)
 
-    solucoes_aleatorias = [
-        solucao_aleatoria(grafo, vertice_inicial)
-        for _ in range(max(0, tamanho - len(candidatas_validas)))
-    ]
-    todas_solucoes = solucoes_aleatorias + candidatas_validas
+    def _avaliar(rota: List[int]) -> float:
+        if avaliador is not None:
+            return float(avaliador.calcular_custo(rota))
+        return float(calcular_custo(rota, d))
 
-    # Remove duplicatas preservando ordem
-    populacao_unica = []
-    vistos = set()
-    for sol in todas_solucoes:
-        tupla_sol = tuple(sol)
-        if tupla_sol not in vistos:
-            vistos.add(tupla_sol)
-            populacao_unica.append(sol)
+    cromossomos: List[Tuple[List[int], float]] = []
+    vistos: set[Tuple[int, ...]] = set()
 
-    while len(populacao_unica) < tamanho:
-        nova_sol = solucao_aleatoria(grafo, vertice_inicial)
-        tupla_nova = tuple(nova_sol)
-        if tupla_nova not in vistos:
-            vistos.add(tupla_nova)
-            populacao_unica.append(nova_sol)
+    def _adicionar(rota: List[int], custo: float) -> bool:
+        chave = tuple(rota)
+        if chave in vistos or len(cromossomos) >= tamanho:
+            return False
+        vistos.add(chave)
+        cromossomos.append((list(rota), float(custo)))
+        return True
 
-    grafo_d = preparar_matriz_custo(grafo.to_numpy())
-    cromossomos = []
-    for sol in populacao_unica:
-        custo = calcular_custo(sol, grafo_d)
-        custo_valido = float(custo) if custo is not None else float("inf")
-        cromossomos.append((sol, custo_valido))
+    try:
+        # Estrato 1: 2 soluções das heurísticas construtivas (VMP e IMB)
+        rota_vmp, _ = vizinho_mais_proximo(grafo, vertice_inicial)
+        custo_vmp = _avaliar(rota_vmp)
+        _adicionar(rota_vmp, custo_vmp)
+
+        rota_imb, _ = insercao_mais_barata(grafo, vertice_inicial)
+        custo_imb = _avaliar(rota_imb)
+        _adicionar(rota_imb, custo_imb)
+
+        # Estrato 2: 28 soluções geradas com _construir_solucao_grasp (sem duplicatas)
+        alvo_grasp = min(tamanho, len(cromossomos) + n_grasp)
+        tentativas = 0
+        max_tentativas = max(200, n_grasp * 20)
+        while len(cromossomos) < alvo_grasp and tentativas < max_tentativas:
+            if avaliador is not None and avaliador.esgotado:
+                break
+            # Relaxa alpha gradualmente se houver muitas colisões em instâncias pequenas
+            progresso = tentativas / max_tentativas
+            alpha = random.uniform(0.1, min(1.0, 0.4 + 0.6 * progresso))
+            rota_grasp, _ = _construir_solucao_grasp(
+                grafo_np, LRCAlpha(alpha), vertice_inicial=vertice_inicial
+            )
+            tentativas += 1
+            if tuple(rota_grasp) in vistos:
+                continue
+            custo_grasp = _avaliar(rota_grasp)
+            _adicionar(rota_grasp, custo_grasp)
+
+        # Estrato 3: restante preenchido com soluções aleatorizadas (sem duplicatas)
+        while len(cromossomos) < tamanho:
+            if avaliador is not None and avaliador.esgotado:
+                break
+            nova_sol = solucao_aleatoria(grafo, vertice_inicial)
+            if tuple(nova_sol) in vistos:
+                continue
+            custo_nova = _avaliar(nova_sol)
+            _adicionar(nova_sol, custo_nova)
+    except LimiteAvaliacoesExcedido:
+        pass
 
     populacao_ordenada = sorted(cromossomos, key=lambda x: x[1])
 
-    if verbose:
+    if verbose and populacao_ordenada:
         print(
-            f"População problema {indice + 1} criada. "
+            f"População estratificada criada. "
             f"Tamanho final (sem duplicatas): {len(populacao_ordenada)} | "
             f"Melhor custo: {populacao_ordenada[0][1]:.2f}"
         )
@@ -467,7 +490,7 @@ def roleta(
 
 def algoritmo_genetico(
     grafo: pd.DataFrame,
-    populacao_inicial: List[Tuple[List[int], float]],
+    populacao_inicial: List[Tuple[List[int], float]] | None = None,
     numero_geracoes: int | None = None,
     taxa_mutacao: float = 0.4,
     mutacao: Callable = mutacao_inversao,
@@ -476,14 +499,30 @@ def algoritmo_genetico(
     renovacao: Callable = renovacao_elitismo,
     crossover_operator: Callable = crossover_ox,
     n_avaliacoes: int = MAX_AVALIACOES,
+    tamanho_populacao: int = GA_POP_SIZE,
+    vertice_inicial: int = 1,
+    n_grasp: int = 28,
+    verbose: bool = False,
 ) -> List[Tuple[List[int], float]]:
     """
     Fluxo completo do Algoritmo Genético (GA).
+    Se `populacao_inicial` for None, gera a população estratificada dentro do
+    orçamento de `n_avaliacoes` e do tempo de execução do algoritmo.
     Para ao atingir n_avaliacoes ou numero_geracoes (quando especificado).
     """
-    populacao_atual = list(populacao_inicial)
     grafo_np = grafo.to_numpy()
     avaliador = AvaliadorCusto(grafo_np, max_avaliacoes=n_avaliacoes)
+    if populacao_inicial is None:
+        populacao_atual = criar_populacao(
+            grafo,
+            tamanho=tamanho_populacao,
+            vertice_inicial=vertice_inicial,
+            n_grasp=n_grasp,
+            avaliador=avaliador,
+            verbose=verbose,
+        )
+    else:
+        populacao_atual = list(populacao_inicial)
     arg_cruz = avaliador.d if cruzamento_fn is cruzamento else grafo_np
     arg_mut = avaliador.d if mutacao in (mutacao_inversao, mutacao_swap) else grafo_np
 

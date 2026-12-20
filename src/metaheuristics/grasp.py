@@ -217,7 +217,7 @@ def _construir_solucao_grasp(
     grafo_np: np.ndarray,
     lrc: LRC,
     vertice_inicial: int = 1,
-) -> Tuple[List[int], float]:
+) -> tuple[list[int], float]:
     """Constrói uma solução via GRASP (LRC já configurada). O(n²) por construção."""
     n = grafo_np.shape[0]
     solucao = [vertice_inicial]

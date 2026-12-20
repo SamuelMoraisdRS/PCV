@@ -9,10 +9,11 @@ from collections.abc import Callable
 
 import pandas as pd
 
-from src.config import MAX_AVALIACOES
+from src.config import MAX_AVALIACOES, MEMETIC_POP_SIZE
 from src.cost import AvaliadorCusto, LimiteAvaliacoesExcedido
 from src.local_search import busca_local_pipe_vnd
 from src.metaheuristics.genetic import (
+    criar_populacao,
     crossover_ox,
     cruzamento,
     elitismo,
@@ -24,7 +25,7 @@ from src.metaheuristics.genetic import (
 
 def algoritmo_memetico(
     grafo: pd.DataFrame,
-    populacao_inicial: list[tuple[list[int], float]],
+    populacao_inicial: list[tuple[list[int], float]] | None = None,
     numero_geracoes: int | None = None,
     taxa_mutacao: float = 0.3,
     mutacao: Callable = mutacao_inversao,
@@ -35,10 +36,15 @@ def algoritmo_memetico(
     probabilidade_busca_local: float = 0.2,
     crossover_operator: Callable = crossover_ox,
     n_avaliacoes: int = MAX_AVALIACOES,
+    tamanho_populacao: int = MEMETIC_POP_SIZE,
+    vertice_inicial: int = 1,
+    n_grasp: int = 28,
     verbose: bool = True,
 ) -> tuple[list[tuple[list[int], float]], list[tuple[list[int], float]], list[float]]:
     """
     Algoritmo Memético:
+    Se `populacao_inicial` for None, gera a população estratificada dentro do
+    orçamento de `n_avaliacoes` e do tempo de execução do algoritmo.
     A cada geração, aplica seleção, crossover, mutação e, com probabilidade
     probabilidade_busca_local, aplica busca local de primeira melhoria aos descendentes.
     Para ao atingir n_avaliacoes ou numero_geracoes (quando especificado).
@@ -48,7 +54,20 @@ def algoritmo_memetico(
 
         heuristicas_busca_local = [swap, shift, inversao]
 
-    populacao_atual = list(populacao_inicial)
+    grafo_np = grafo.to_numpy()
+    avaliador = AvaliadorCusto(grafo_np, max_avaliacoes=n_avaliacoes)
+    if populacao_inicial is None:
+        populacao_atual = criar_populacao(
+            grafo,
+            tamanho=tamanho_populacao,
+            vertice_inicial=vertice_inicial,
+            n_grasp=n_grasp,
+            avaliador=avaliador,
+            verbose=verbose,
+        )
+    else:
+        populacao_atual = list(populacao_inicial)
+
     melhores = []
     tempos = []
 
@@ -56,8 +75,6 @@ def algoritmo_memetico(
     if verbose:
         print(f"Numero de genitores: {n_genitores}")
 
-    grafo_np = grafo.to_numpy()
-    avaliador = AvaliadorCusto(grafo_np, max_avaliacoes=n_avaliacoes)
     arg_cruz = avaliador.d if cruzamento_fn is cruzamento else grafo_np
     arg_mut = avaliador.d if mutacao in (mutacao_inversao, mutacao_swap) else grafo_np
 
