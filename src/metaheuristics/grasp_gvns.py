@@ -11,7 +11,7 @@ import numpy as np
 from src.config import (
     GRASP_ALPHA_CLASSIC,
     GVNS_K_MAX,
-    GVNS_MAX_ITER,
+    GVNS_MAX_ITER_SEM_MELHORIA,
     MAX_AVALIACOES,
 )
 from src.cost import AvaliadorCusto, LimiteAvaliacoesExcedido, MatrizCusto
@@ -31,7 +31,7 @@ def grasp_gvns(
     alpha: float = GRASP_ALPHA_CLASSIC,
     vertice_inicial: int = 1,
     k_max: int = GVNS_K_MAX,
-    max_iter: int = GVNS_MAX_ITER,
+    max_iter_sem_melhoria: int = GVNS_MAX_ITER_SEM_MELHORIA,
     n_avaliacoes: int = MAX_AVALIACOES,
     buscas_locais_perturbacao: List[Callable[[List[int]], List[int]]] | None = None,
     heuristicas_busca_local: List[Callable] | None = None,
@@ -47,6 +47,7 @@ def grasp_gvns(
        ou até esgotar o orçamento global de `n_avaliacoes` (padrão 1.000.000).
     3. Atualiza a melhor solução global encontrada.
     """
+    print("Executando GRASP GVNS")
     if not 0.0 <= alpha <= 1.0:
         raise ValueError(f"alpha deve estar em [0, 1]; recebido {alpha}")
 
@@ -82,6 +83,7 @@ def grasp_gvns(
             melhor_caminho = list(solucao_grasp)
             melhor_custo = custo_grasp
 
+        print(f"Avaliador antes do GVNS: {avaliador.avaliacoes}")
         solucao_gvns, custo_gvns = gvns(
             solucao_inicial=solucao_grasp,
             custo_inicial=custo_grasp,
@@ -91,7 +93,7 @@ def grasp_gvns(
             grafo_np=grafo_np,
             seed=None,
             k_max=k_max,
-            max_iter=max_iter,
+            # max_iter_sem_melhoria=max_iter_sem_melhoria,
             avaliador=avaliador,
             verbose=False,
         )
@@ -99,6 +101,8 @@ def grasp_gvns(
         if custo_gvns < melhor_custo - 1e-9:
             melhor_caminho = list(solucao_gvns)
             melhor_custo = custo_gvns
+
+        print(f"Avaliador depois do GVNS: {avaliador.avaliacoes}")
 
         iter_grasp += 1
         if verbose:
