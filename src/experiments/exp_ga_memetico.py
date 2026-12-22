@@ -1,5 +1,5 @@
 """
-Experimento: Comparativo entre Algoritmo Genético (GA) e Algoritmo Memético (AM).
+Experimento: Comparativo entre Algoritmo Genético (GA) e Algoritmo Memético+VND (AM).
 Correspondente às Células 80-84 do notebook PCV.ipynb.
 
 Gera:
@@ -36,14 +36,14 @@ def executar_experimento_ga_memetico(
     verbose: bool = True,
 ) -> Tuple[Dict, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """
-    Executa experimentação comparativa completa entre GA e Algoritmo Memético
+    Executa experimentação comparativa completa entre GA e Algoritmo Memético+VND
     através de sementes aleatórias para as instâncias especificadas.
 
     Retorna:
         resultados: Dicionário com resultados e melhores soluções.
         df_comparativo: Resumo estatístico comparativo entre os algoritmos.
         df_resultados_ga: Resultados individuais de cada execução do GA.
-        df_resultados_memetico: Resultados individuais de cada execução do Memético.
+        df_resultados_memetico: Resultados individuais de cada execução do Memético+VND.
     """
 
     out_dir = Path(output_dir or DEFAULT_RESULTS_DIR)
@@ -140,7 +140,7 @@ def executar_experimento_ga_memetico(
                 print(
                     f"Seed {seed} ({s_idx + 1}/{len(seeds)}) | "
                     f"GA Custo: {custo_ga:.2f} ({tempo_ga:.3f}s) | "
-                    f"Memético Custo: {custo_mem:.2f} ({tempo_mem:.3f}s)"
+                    f"Memético+VND Custo: {custo_mem:.2f} ({tempo_mem:.3f}s)"
                 )
 
     # --------------------------------------------------
@@ -188,13 +188,13 @@ def executar_experimento_ga_memetico(
             {
                 "Instância": tag,
                 "GA Custo Médio": f"{ga_custos.mean():.2f} ± {ga_custos.std():.2f}",
-                "Memético Custo Médio": f"{mem_custos.mean():.2f} ± {mem_custos.std():.2f}",
+                "Memético+VND Custo Médio": f"{mem_custos.mean():.2f} ± {mem_custos.std():.2f}",
                 "GA Melhor": f"{ga_melhor_valor:.2f}",
                 "GA Freq. Melhor": f"{ga_freq}x",
-                "Memético Melhor": f"{mem_melhor_valor:.2f}",
-                "Memético Freq. Melhor": f"{mem_freq}x",
+                "Memético+VND Melhor": f"{mem_melhor_valor:.2f}",
+                "Memético+VND Freq. Melhor": f"{mem_freq}x",
                 "GA Tempo Médio (s)": f"{ga_tempos.mean():.3f}s",
-                "Memético Tempo Médio (s)": f"{mem_tempos.mean():.3f}s",
+                "Memético+VND Tempo Médio (s)": f"{mem_tempos.mean():.3f}s",
                 "Vitórias (GA/Mem/Empate)": (
                     f"{vitorias_ga} / {vitorias_mem} / {empates}"
                 ),
@@ -226,7 +226,7 @@ def executar_experimento_ga_memetico(
             print("==================================================")
             print(f"Resumo comparativo: {csv_path}")
             print(f"Resultados individuais GA: {csv_ga_path}")
-            print(f"Resultados individuais Memético: {csv_mem_path}")
+            print(f"Resultados individuais Memético+VND: {csv_mem_path}")
 
     return (resultados, df_comparativo, df_resultados_ga, df_resultados_memetico)
 
@@ -237,7 +237,7 @@ def executar_experimento_ga_memetico(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Executa o experimento comparativo GA vs Memético."
+        description="Executa o experimento comparativo GA vs Memético+VND."
     )
 
     parser.add_argument(
@@ -284,16 +284,16 @@ if __name__ == "__main__":
         instancias_selecionadas=alvos, seeds=s
     )
 
-    print("\n--- Tabela Comparativa GA x Memético ---")
+    print("\n--- Tabela Comparativa GA x Memético+VND ---")
 
     print(
         df_comp[
             [
                 "Instância",
                 "GA Melhor",
-                "Memético Melhor",
+                "Memético+VND Melhor",
                 "GA Custo Médio",
-                "Memético Custo Médio",
+                "Memético+VND Custo Médio",
                 "Vitórias (GA/Mem/Empate)",
             ]
         ]
@@ -302,5 +302,5 @@ if __name__ == "__main__":
     print("\n--- Resultados Individuais do GA ---")
     print(df_ga)
 
-    print("\n--- Resultados Individuais do Memético ---")
+    print("\n--- Resultados Individuais do Memético+VND ---")
     print(df_memetico)

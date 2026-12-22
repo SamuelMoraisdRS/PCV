@@ -42,11 +42,11 @@ def algoritmo_memetico(
     verbose: bool = True,
 ) -> tuple[list[tuple[list[int], float]], list[tuple[list[int], float]], list[float]]:
     """
-    Algoritmo Memético:
+    Algoritmo Memético+VND:
     Se `populacao_inicial` for None, gera a população estratificada dentro do
     orçamento de `n_avaliacoes` e do tempo de execução do algoritmo.
     A cada geração, aplica seleção, crossover, mutação e, com probabilidade
-    probabilidade_busca_local, aplica busca local de primeira melhoria aos descendentes.
+    probabilidade_busca_local, aplica busca local Pipe-VND aos descendentes.
     Para ao atingir n_avaliacoes ou numero_geracoes (quando especificado).
     """
     if heuristicas_busca_local is None:

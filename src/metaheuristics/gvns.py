@@ -109,7 +109,8 @@ def gvns(
 
     melhor_caminho = list(solucao_inicial)
     melhor_custo = custo_inicial
-    avaliador = AvaliadorCusto(grafo_np, max_avaliacoes=n_avaliacoes)
+    if avaliador is None:
+        avaliador = AvaliadorCusto(grafo_np, max_avaliacoes=n_avaliacoes)
     grafo_d = avaliador.d if avaliador is not None else preparar_matriz_custo(grafo_np)
 
     iter_idx = 0
@@ -155,6 +156,7 @@ def gvns(
             iter_sem_melhoria += 1
         iter_idx += 1
 
+    # print(f"Iteracoes: {iter_idx}")
     # print(f"Esgotou: {avaliador.esgotado}")
     # print(f"Avaliacoes: {avaliador.avaliacoes}")
     return melhor_caminho, melhor_custo
