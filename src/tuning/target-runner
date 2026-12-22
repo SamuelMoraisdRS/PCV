@@ -1,79 +1,206 @@
-#!/bin/bash
-###############################################################################
-# This script is the command that is executed every run.
-# Check the examples in examples/
-#
-# This script is run in the execution directory (execDir, --exec-dir).
-#
-# PARAMETERS:
-# $1 is the candidate configuration number
-# $2 is the instance ID
-# $3 is the seed
-# $4 is the instance name
-# The rest ($* after `shift 4') are parameters to the run
-#
-# RETURN VALUE:
-# This script should print one numerical value: the cost that must be minimized.
-# Exit with 0 if no error, with 1 in case of error
-###############################################################################
-## Find our own location.
-# BINDIR=$(dirname "$(readlink -f "$(type -P $0 || echo $0)")")
+#!/home/samuelmorais/ufrn/tcc/PCV/src/.venv/bin/python3
+# target-runner
 
-# EDIT THIS: Path to your executable
-EXE=~/bin/program
-# EDIT THIS: Specify how parameters are given to your executable
-EXE_PARAMS="--time 5 -i $INSTANCE --seed ${SEED} ${CONFIG_PARAMS}"
+import argparse
+import contextlib
+import io
+import random
+import sys
+from pathlib import Path
 
-error() {
-    echo "`TZ=UTC date`: $0: error: $@"
-    exit 1
-}
+import numpy as np
 
-# This parses the arguments given by irace. Do not touch it!
-CONFIG_ID=$1
-INSTANCE_ID=$2
-SEED=$3
-INSTANCE=$4
-shift 4 || error "Not enough parameters"
-CONFIG_PARAMS=$*
-# End of parsing
+# Garante que o diretório raiz do projeto (pai de `src/`) esteja no sys.path
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
-if [ ! -x "$(command -v ${EXE})" ]; then
-    error "${EXE}: not found or not executable (pwd: $(pwd))"
-fi
+from src.config import (
+    DEFAULT_EXCEL_PATH,
+    GA_NUM_GERACOES,
+    GA_POP_SIZE,
+    GA_TAXA_MUTACAO,
+    GRASP_ALPHA_CLASSIC,
+    GVNS_K_MAX,
+    GVNS_MAX_ITER_SEM_MELHORIA,
+    MAX_AVALIACOES,
+    MEMETIC_NUM_GERACOES,
+    MEMETIC_POP_SIZE,
+    MEMETIC_PROB_BUSCA_LOCAL,
+    MEMETIC_TAXA_MUTACAO,
+)
+from src.constructive import vizinho_mais_proximo
+from src.data_loader import get_problem_instances
+from src.local_search import busca_local_pipe_vnd, inversao, shift, swap
+from src.metaheuristics.genetic import algoritmo_genetico
+from src.metaheuristics.grasp import grasp_alpha, grasp_mean, grasp_mean_alpha
+from src.metaheuristics.grasp_gvns import grasp_gvns
+from src.metaheuristics.gvns import gvns, inversao_random, shift_random, swap_random
+from src.metaheuristics.memetic import algoritmo_memetico
 
-# # If the program just prints a number, we can use 'exec' to avoid creating
-# # another process, but there can be no other commands after exec, only exit.
-# exec $EXE ${EXE_PARAMS}
-# exit 1
+# Retirados do artigo do SBPO
+INSTANCIAS_SELECIONADAS = [4, 6, 8, 11]
 
-# These files are saved in execDir. Saving them in /tmp may be faster.
-STDOUT=c${CONFIG_ID}-${INSTANCE_ID}-${SEED}.stdout
-STDERR=c${CONFIG_ID}-${INSTANCE_ID}-${SEED}.stderr
 
-# # Otherwise, save the output to a file, and parse the result from it.  (If
-# # you wish to ignore segmentation faults you can use '{}' around the
-# # command.)
-# # If the command below fails, but you are not sure why, it may be useful to
-# # print it before executing using 'echo', as in:
-# echo "$EXE ${EXE_PARAMS} 1> ${STDOUT} 2> ${STDERR}"
-$EXE ${EXE_PARAMS} 1> ${STDOUT} 2> ${STDERR}
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="irace target-runner para PCV")
+    parser.add_argument("--algoritmo", required=True)
+    parser.add_argument("--n_avaliacoes", type=int, default=MAX_AVALIACOES)
 
-# # This may be used to introduce a delay if there are filesystem issues.
-# SLEEPTIME=1
-# while [ ! -s "${STDOUT}" ]; do
-#     sleep $SLEEPTIME
-#     let "SLEEPTIME += 1"
-# done
+    # GVNS / GRASP-GVNS / GRASP
+    parser.add_argument("--k_max", type=int, default=GVNS_K_MAX)
+    parser.add_argument("--max_iter", type=int, default=GVNS_MAX_ITER_SEM_MELHORIA)
+    parser.add_argument("--alpha", type=float, default=GRASP_ALPHA_CLASSIC)
+    parser.add_argument("--alpha_mean", type=float, default=0.5)
 
-if [ ! -s "${STDOUT}" ]; then
-    error "${STDOUT}: No such file or directory"
-fi
-# This is an example of reading a number from the output.  It assumes that the
-# objective value is the first number in the first column of the last line of
-# the output.
-COST=$(tail -n 1 ${STDOUT} | grep -e '^[[:space:]]*[+-]\?[0-9]' | cut -f1)
-echo "$COST"
-# Comment the following line if you wish to preserve temporary files (e.g., for debugging)
-rm -f "${STDOUT}" "${STDERR}"
-exit 0
+    # Algoritmo Genético (AG)
+    parser.add_argument("--ag_pop", type=int, default=GA_POP_SIZE)
+    parser.add_argument("--ag_mut", type=float, default=GA_TAXA_MUTACAO)
+    parser.add_argument("--ag_geracoes", type=int, default=GA_NUM_GERACOES)
+
+    # Algoritmo Memético (AM)
+    parser.add_argument("--am_pop", type=int, default=MEMETIC_POP_SIZE)
+    parser.add_argument("--am_mut", type=float, default=MEMETIC_TAXA_MUTACAO)
+    parser.add_argument("--am_geracoes", type=int, default=MEMETIC_NUM_GERACOES)
+    parser.add_argument("--am_prob_bl", type=float, default=MEMETIC_PROB_BUSCA_LOCAL)
+
+    return parser
+
+
+def executar_algoritmo(args: argparse.Namespace, grafo_df, seed: int) -> float:
+    grafo_np = grafo_df.to_numpy()
+    heuristicas_bl = [swap, shift, inversao]
+
+    if args.algoritmo == "grasp_gvns":
+        _, custo = grasp_gvns(
+            grafo_np=grafo_np,
+            seed=seed,
+            alpha=args.alpha,
+            k_max=args.k_max,
+            max_iter_sem_melhoria=args.max_iter,
+            n_avaliacoes=args.n_avaliacoes,
+            verbose=False,
+        )
+        return float(custo)
+
+    if args.algoritmo == "gvns":
+        sol_inicial, custo_inicial = vizinho_mais_proximo(grafo_df, 1)
+        _, custo = gvns(
+            solucao_inicial=sol_inicial,
+            custo_inicial=custo_inicial,
+            buscas_locais_perturbacao=[swap_random, shift_random, inversao_random],
+            heuristicas_busca_local=heuristicas_bl,
+            vnd=busca_local_pipe_vnd,
+            grafo_np=grafo_np,
+            seed=seed,
+            k_max=args.k_max,
+            max_iter_sem_melhoria=args.max_iter,
+            n_avaliacoes=args.n_avaliacoes,
+            verbose=False,
+        )
+        return float(custo)
+
+    if args.algoritmo == "grasp_alpha":
+        _, custo = grasp_alpha(
+            grafo=grafo_df,
+            alpha=args.alpha,
+            max_iter_sem_melhoria=args.max_iter,
+            heuristicas_busca_local=heuristicas_bl,
+            n_avaliacoes=args.n_avaliacoes,
+        )
+        return float(custo)
+
+    if args.algoritmo == "grasp_mean":
+        _, custo = grasp_mean(
+            grafo=grafo_df,
+            max_iter_sem_melhoria=args.max_iter,
+            heuristicas_busca_local=heuristicas_bl,
+            n_avaliacoes=args.n_avaliacoes,
+        )
+        return float(custo)
+
+    if args.algoritmo == "grasp_mean_alpha":
+        _, custo = grasp_mean_alpha(
+            grafo=grafo_df,
+            alpha=args.alpha_mean,
+            max_iter_sem_melhoria=args.max_iter,
+            heuristicas_busca_local=heuristicas_bl,
+            n_avaliacoes=args.n_avaliacoes,
+        )
+        return float(custo)
+
+    if args.algoritmo == "ag":
+        populacao = algoritmo_genetico(
+            grafo=grafo_df,
+            numero_geracoes=args.ag_geracoes,
+            taxa_mutacao=args.ag_mut,
+            tamanho_populacao=args.ag_pop,
+            n_avaliacoes=args.n_avaliacoes,
+            verbose=False,
+        )
+        return float(min(populacao, key=lambda item: item[1])[1])
+
+    if args.algoritmo == "am":
+        pop_final, _, _ = algoritmo_memetico(
+            grafo=grafo_df,
+            numero_geracoes=args.am_geracoes,
+            taxa_mutacao=args.am_mut,
+            probabilidade_busca_local=args.am_prob_bl,
+            tamanho_populacao=args.am_pop,
+            n_avaliacoes=args.n_avaliacoes,
+            verbose=False,
+        )
+        return float(min(pop_final, key=lambda item: item[1])[1])
+
+    raise ValueError(f"Algoritmo desconhecido: {args.algoritmo}")
+
+
+def main() -> None:
+    if len(sys.argv) < 5:
+        print(
+            "Uso: target-runner <config_id> <instance_id> <seed> <instance> [args...]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    # Argumentos posicionais obrigatórios do irace
+    _config_id = sys.argv[1]
+    _instance_id = sys.argv[2]
+    seed = int(sys.argv[3])
+    instance_arg = sys.argv[4]
+
+    try:
+        instance_num = int(instance_arg)
+    except ValueError as exc:
+        print(f"Instância inválida '{instance_arg}': esperado ID inteiro.", file=sys.stderr)
+        raise SystemExit(1) from exc
+
+    if instance_num not in INSTANCIAS_SELECIONADAS:
+        print(
+            f"Instância {instance_num} fora das selecionadas {INSTANCIAS_SELECIONADAS}.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    parser = build_parser()
+    args, _ = parser.parse_known_args(sys.argv[5:])
+
+    random.seed(seed)
+    np.random.seed(seed)
+
+    _, _, mapeamento_problemas = get_problem_instances(DEFAULT_EXCEL_PATH)
+    if instance_num not in mapeamento_problemas:
+        print(f"Instância {instance_num} não encontrada em {DEFAULT_EXCEL_PATH}.", file=sys.stderr)
+        sys.exit(1)
+
+    grafo_df = mapeamento_problemas[instance_num]
+
+    # Suprime prints internos das metaheurísticas para não poluir o stdout esperado pelo irace
+    with contextlib.redirect_stdout(io.StringIO()):
+        custo = executar_algoritmo(args, grafo_df, seed)
+
+    print(f"{custo:.4f}")
+
+
+if __name__ == "__main__":
+    main()
