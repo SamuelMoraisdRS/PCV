@@ -1,0 +1,33 @@
+Best-so-far configuration:          98    mean value:      970.9750000
+Description of the best-so-far configuration:
+   .ID. algoritmo ag_pop ag_mut .PARENT.
+98   98        ag     97 0.3304       44
+
+# 2026-12-22 15:38:05 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+    algoritmo ag_pop ag_mut
+98         ag     97 0.3304
+200        ag     97 0.3313
+168        ag     98 0.3292
+# 2026-12-22 15:38:05 -03: Stopped because there is not enough budget left to race more than the minimum (3).
+# You may either increase the budget or set 'minNbSurvival' to a lower value.
+# Iteration: 4
+# nbIterations: 4
+# experimentsUsed: 1499
+# timeUsed: 0
+# remainingBudget: 1
+# currentBudget: 1
+# number of elites: 3
+# nbConfigurations: 3
+# Total CPU user time: 3851.734, CPU sys time: 369.32, Wall-clock time: 2014.488
+# Best configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+    algoritmo ag_pop ag_mut
+98         ag     97 0.3304
+200        ag     97 0.3313
+168        ag     98 0.3292
+# Best configurations as commandlines (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+98  --algoritmo ag --ag_pop 97 --ag_mut 0.3304
+200 --algoritmo ag --ag_pop 97 --ag_mut 0.3313
+168 --algoritmo ag --ag_pop 98 --ag_mut 0.3292
+
+
+# Testing of elite configurations: 1 

@@ -1,0 +1,19 @@
+Description of the best-so-far configuration:
+  .ID.  algoritmo  alpha k_max .PARENT.
+3    3 grasp_gvns 0.8228     6       NA
+
+# 2026-12-22 14:52:57 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+   algoritmo  alpha k_max
+3 grasp_gvns 0.8228     6
+4 grasp_gvns 0.3228    14
+6 grasp_gvns 0.6978     1
+# Total CPU user time: 3811.22, CPU sys time: 238.757, Wall-clock time: 1967.163
+# Best configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+   algoritmo  alpha k_max
+3 grasp_gvns 0.8228     6
+4 grasp_gvns 0.3228    14
+6 grasp_gvns 0.6978     1
+# Best configurations as commandlines (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+3 --algoritmo grasp_gvns --alpha 0.8228 --k_max 6
+4 --algoritmo grasp_gvns --alpha 0.3228 --k_max 14
+6 --algoritmo grasp_gvns --alpha 0.6978 --k_max 1
