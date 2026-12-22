@@ -1,0 +1,34 @@
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+| |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+|.|          6|          5|          8|     1223.000000|          0|00:00:00|   NA|  NA|    NA|
+|.|          3|          5|          8|     783.9500000|          0|00:00:00|+1.00|1.00|0.0000|
+|.|          2|          5|          8|     724.6333333|          0|00:00:00|+1.00|1.00|0.0000|
+|.|          1|          5|          8|     849.2250000|          0|00:00:00|+1.00|1.00|0.0000|
+|.|          7|          5|          8|     1012.380000|          0|00:00:00|+0.00|0.20|0.1600|
+|.|          5|          5|          8|     901.1333333|          0|00:00:00|+0.00|0.17|0.1333|
+|.|          4|          5|          8|     1009.828571|          0|00:00:00|-0.06|0.09|0.2429|
+|=|          8|          5|         10|     959.1000000|          5|00:00:06|-0.05|0.08|0.2107|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+Best-so-far configuration:          10    mean value:      959.1000000
+Description of the best-so-far configuration:
+   .ID.   algoritmo alpha .PARENT.
+10   10 grasp_alpha 0.951       NA
+
+# 2026-12-22 17:25:55 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+     algoritmo alpha
+10 grasp_alpha 0.951
+88 grasp_alpha 0.952
+# Total CPU user time: 2703.707, CPU sys time: 245.645, Wall-clock time: 1415.61
+# Best configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+     algoritmo alpha
+10 grasp_alpha 0.951
+88 grasp_alpha 0.952
+# Best configurations as commandlines (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+10 --algoritmo grasp_alpha --alpha 0.951
+88 --algoritmo grasp_alpha --alpha 0.952
+
+
+# Testing of elite configurations: 1 
+# Testing iteration configurations: FALSE 
+# 2026-12-22 17:25:55 -03: No test instances, skip testing

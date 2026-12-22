@@ -1,0 +1,47 @@
+# Markers:
+     x No test is performed.
+     c Configurations are discarded only due to capping.
+     - The test is performed and some configurations are discarded.
+     = The test is performed but no configuration is discarded.
+     ! The test is performed and configurations could be discarded but elite configurations are preserved.
+     . Alive configurations were already evaluated on this instance and nothing is discarded.
+     : All alive configurations are elite, but some need to be evaluated on this instance.
+
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+| |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+|.|          6|          6|          2|     1223.000000|          0|00:00:00|   NA|  NA|    NA|
+|.|          3|          6|          2|     783.9500000|          0|00:00:00|+1.00|1.00|0.0000|
+|.|          8|          6|          2|     724.6333333|          0|00:00:00|+1.00|1.00|0.0000|
+|.|          2|          6|          2|     694.9750000|          0|00:00:00|+1.00|1.00|0.0000|
+|.|          1|          6|          2|     800.5800000|          0|00:00:00|+1.00|1.00|0.0000|
+|.|          7|          6|          2|     944.1500000|          0|00:00:00|+0.00|0.17|0.1389|
+|.|          5|          6|          2|     858.5428571|          0|00:00:00|+0.00|0.14|0.1190|
+|.|          4|          6|          2|     958.9750000|          0|00:00:00|+0.11|0.22|0.1858|
+|=|          9|          6|          2|     890.7444444|          6|00:00:06|+0.09|0.19|0.1677|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+Best-so-far configuration:           2    mean value:      890.7444444
+Description of the best-so-far configuration:
+  .ID. algoritmo am_pop am_mut am_prob_bl .PARENT.
+2    2        am     25 0.3517     0.5041       NA
+
+# 2026-12-22 16:58:50 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+    algoritmo am_pop am_mut am_prob_bl
+2          am     25 0.3517     0.5041
+115        am     25 0.2946     0.5737
+118        am     32 0.3614     0.5418
+# Total CPU user time: 7038.095, CPU sys time: 597.484, Wall-clock time: 3902.763
+# Best configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+    algoritmo am_pop am_mut am_prob_bl
+2          am     25 0.3517     0.5041
+115        am     25 0.2946     0.5737
+118        am     32 0.3614     0.5418
+# Best configurations as commandlines (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+2   --algoritmo am --am_pop 25 --am_mut 0.3517 --am_prob_bl 0.5041
+115 --algoritmo am --am_pop 25 --am_mut 0.2946 --am_prob_bl 0.5737
+118 --algoritmo am --am_pop 32 --am_mut 0.3614 --am_prob_bl 0.5418
+
+
+# Testing of elite configurations: 1 
+# Testing iteration configurations: FALSE 
+# 2026-12-22 16:58:51 -03: No test instances, skip testing
