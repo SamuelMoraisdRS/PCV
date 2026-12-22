@@ -1,0 +1,4 @@
+algoritmo    "--algoritmo "    c  (am)
+am_pop       "--am_pop "       i  (20, 100)
+am_mut       "--am_mut "       r  (0.05, 0.50)
+am_prob_bl   "--am_prob_bl "   r  (0.05, 1.00)

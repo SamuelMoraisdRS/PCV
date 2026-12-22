@@ -1,0 +1,8 @@
+parameterFile = "./parameters_genetic.txt"
+targetRunner = "./target-runner"
+trainInstancesDir = ""
+trainInstancesFile = "./instances-list.txt"
+maxExperiments = 1500
+deterministic = 0
+parallel = 2
+seed = 12345

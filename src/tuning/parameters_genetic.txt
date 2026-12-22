@@ -1,0 +1,4 @@
+algoritmo   "--algoritmo "     c  (ag)
+ag_pop      "--ag_pop "        i  (20, 100)
+ag_mut      "--ag_mut "        r  (0.05, 0.50)
+# ag_geracoes "--ag_geracoes " i  (50, 500)   # NÃO tunar se a parada é por orçamento de FEs

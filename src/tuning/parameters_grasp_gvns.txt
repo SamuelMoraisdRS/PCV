@@ -1,0 +1,5 @@
+# Parâmetros para o tuning do GRASP+GVNS
+algoritmo  "--algoritmo "  c  (grasp_gvns)
+alpha      "--alpha "      r  (0.00, 1.00)
+k_max      "--k_max "      i  (1, 15)
+# max_iter "--max_iter "   i  (50, 200)   # descomente se quiser tunar

@@ -1,0 +1,9 @@
+parameterFile = "./parameters_grasp_alpha.txt"
+targetRunner = "./target-runner"
+trainInstancesDir = ""
+trainInstancesFile = "./instances-list.txt"
+maxExperiments = 1000
+digits = 4
+deterministic = 0
+parallel = 2
+seed = 12345
