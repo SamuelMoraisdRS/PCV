@@ -10,15 +10,21 @@ import time
 import numpy as np
 import pandas as pd
 
+from src.config import GA_POP_SIZE, MAX_AVALIACOES
+from src.constructive import insercao_mais_barata, vizinho_mais_proximo
 from src.cost import (
+    AvaliadorCusto,
+    LimiteAvaliacoesExcedido,
     MatrizCusto,
     calcular_custo,
     delta_inversao,
     delta_swap,
     preparar_matriz_custo,
 )
+from src.metaheuristics.grasp import LRCAlpha, _construir_solucao_grasp
 
 
+# TODO : Rever a geracao de soluções
 def solucao_aleatoria(grafo: pd.DataFrame, vertice_inicial: int = 1) -> List[int]:
     """
     Gera uma rota válida aleatória iniciando e terminando em vertice_inicial.
@@ -31,65 +37,86 @@ def solucao_aleatoria(grafo: pd.DataFrame, vertice_inicial: int = 1) -> List[int
 
 def criar_populacao(
     grafo: pd.DataFrame,
-    resultados_imb: List,
-    resultados_vmp: List,
-    resultados_imb_busca_local: List,
-    resultados_vmp_busca_local: List,
-    indice: int,
-    tamanho: int = 40,
+    tamanho: int = GA_POP_SIZE,
     vertice_inicial: int = 1,
+    n_grasp: int = 28,
+    avaliador: AvaliadorCusto | None = None,
     verbose: bool = True,
 ) -> List[Tuple[List[int], float]]:
     """
-    Cria a população inicial combinando as melhores soluções das heurísticas
-    construtivas e de busca local com soluções aleatórias sem duplicatas.
+    Cria a população inicial estratificada sem duplicatas:
+    - 2 soluções das heurísticas construtivas (VMP e IMB)
+    - n_grasp (padrão 28) soluções geradas com _construir_solucao_grasp
+    - restante preenchido com soluções aleatórias
+
+    Quando `avaliador` é fornecido, todas as avaliações são contabilizadas
+    no orçamento de avaliações.
     """
-    candidatas = [
-        resultados_imb[indice] if indice < len(resultados_imb) else None,
-        resultados_vmp[indice] if indice < len(resultados_vmp) else None,
-        resultados_imb_busca_local[indice]
-        if indice < len(resultados_imb_busca_local)
-        else None,
-        resultados_vmp_busca_local[indice]
-        if indice < len(resultados_vmp_busca_local)
-        else None,
-    ]
-    candidatas_validas = [c for c in candidatas if c is not None]
+    grafo_np = grafo.to_numpy()
+    d = avaliador.d if avaliador is not None else preparar_matriz_custo(grafo_np)
 
-    solucoes_aleatorias = [
-        solucao_aleatoria(grafo, vertice_inicial)
-        for _ in range(max(0, tamanho - len(candidatas_validas)))
-    ]
-    todas_solucoes = solucoes_aleatorias + candidatas_validas
+    def _avaliar(rota: List[int]) -> float:
+        if avaliador is not None:
+            return float(avaliador.calcular_custo(rota))
+        return float(calcular_custo(rota, d))
 
-    # Remove duplicatas preservando ordem
-    populacao_unica = []
-    vistos = set()
-    for sol in todas_solucoes:
-        tupla_sol = tuple(sol)
-        if tupla_sol not in vistos:
-            vistos.add(tupla_sol)
-            populacao_unica.append(sol)
+    cromossomos: List[Tuple[List[int], float]] = []
+    vistos: set[Tuple[int, ...]] = set()
 
-    while len(populacao_unica) < tamanho:
-        nova_sol = solucao_aleatoria(grafo, vertice_inicial)
-        tupla_nova = tuple(nova_sol)
-        if tupla_nova not in vistos:
-            vistos.add(tupla_nova)
-            populacao_unica.append(nova_sol)
+    def _adicionar(rota: List[int], custo: float) -> bool:
+        chave = tuple(rota)
+        if chave in vistos or len(cromossomos) >= tamanho:
+            return False
+        vistos.add(chave)
+        cromossomos.append((list(rota), float(custo)))
+        return True
 
-    grafo_d = preparar_matriz_custo(grafo.to_numpy())
-    cromossomos = []
-    for sol in populacao_unica:
-        custo = calcular_custo(sol, grafo_d)
-        custo_valido = float(custo) if custo is not None else float("inf")
-        cromossomos.append((sol, custo_valido))
+    try:
+        # Estrato 1: 2 soluções das heurísticas construtivas (VMP e IMB)
+        rota_vmp, _ = vizinho_mais_proximo(grafo, vertice_inicial)
+        custo_vmp = _avaliar(rota_vmp)
+        _adicionar(rota_vmp, custo_vmp)
+
+        rota_imb, _ = insercao_mais_barata(grafo, vertice_inicial)
+        custo_imb = _avaliar(rota_imb)
+        _adicionar(rota_imb, custo_imb)
+
+        # Estrato 2: 28 soluções geradas com _construir_solucao_grasp (sem duplicatas)
+        alvo_grasp = min(tamanho, len(cromossomos) + n_grasp)
+        tentativas = 0
+        max_tentativas = max(200, n_grasp * 20)
+        while len(cromossomos) < alvo_grasp and tentativas < max_tentativas:
+            if avaliador is not None and avaliador.esgotado:
+                break
+            # Relaxa alpha gradualmente se houver muitas colisões em instâncias pequenas
+            progresso = tentativas / max_tentativas
+            alpha = random.uniform(0.1, min(1.0, 0.4 + 0.6 * progresso))
+            rota_grasp, _ = _construir_solucao_grasp(
+                grafo_np, LRCAlpha(alpha), vertice_inicial=vertice_inicial
+            )
+            tentativas += 1
+            if tuple(rota_grasp) in vistos:
+                continue
+            custo_grasp = _avaliar(rota_grasp)
+            _adicionar(rota_grasp, custo_grasp)
+
+        # Estrato 3: restante preenchido com soluções aleatorizadas (sem duplicatas)
+        while len(cromossomos) < tamanho:
+            if avaliador is not None and avaliador.esgotado:
+                break
+            nova_sol = solucao_aleatoria(grafo, vertice_inicial)
+            if tuple(nova_sol) in vistos:
+                continue
+            custo_nova = _avaliar(nova_sol)
+            _adicionar(nova_sol, custo_nova)
+    except LimiteAvaliacoesExcedido:
+        pass
 
     populacao_ordenada = sorted(cromossomos, key=lambda x: x[1])
 
-    if verbose:
+    if verbose and populacao_ordenada:
         print(
-            f"População problema {indice + 1} criada. "
+            f"População estratificada criada. "
             f"Tamanho final (sem duplicatas): {len(populacao_ordenada)} | "
             f"Melhor custo: {populacao_ordenada[0][1]:.2f}"
         )
@@ -225,22 +252,34 @@ def crossover_uniforme(
 
 
 def cruzamento(
-    fn_crossover: Callable, genitores: List[Tuple], grafo_np: MatrizCusto
+    fn_crossover: Callable,
+    genitores: List[Tuple],
+    grafo_np: MatrizCusto,
+    avaliador: AvaliadorCusto | None = None,
 ) -> List[Tuple[List[int], float]]:
     """
     Aplica operador de crossover a todos os pares de genitores e calcula o custo dos descendentes.
     """
-    d = preparar_matriz_custo(grafo_np)
+    d = avaliador.d if avaliador is not None else preparar_matriz_custo(grafo_np)
     offsprings = []
-    for g in genitores:
-        genitor_1, genitor_2 = g
-        off1, off2 = fn_crossover(genitor_1[0], genitor_2[0])
-        offsprings.extend(
-            [
-                (off1, calcular_custo(off1, d)),
-                (off2, calcular_custo(off2, d)),
-            ]
-        )
+    try:
+        for g in genitores:
+            genitor_1, genitor_2 = g
+            off1, off2 = fn_crossover(genitor_1[0], genitor_2[0])
+            custo1 = (
+                avaliador.calcular_custo(off1)
+                if avaliador is not None
+                else calcular_custo(off1, d)
+            )
+            offsprings.append((off1, custo1))
+            custo2 = (
+                avaliador.calcular_custo(off2)
+                if avaliador is not None
+                else calcular_custo(off2, d)
+            )
+            offsprings.append((off2, custo2))
+    except LimiteAvaliacoesExcedido:
+        pass
     return offsprings
 
 
@@ -253,14 +292,15 @@ def mutacao_inversao(
     cromossomos: List[Tuple[List[int], float]],
     probabilidade: float,
     grafo_np: MatrizCusto,
+    avaliador: AvaliadorCusto | None = None,
 ) -> List[Tuple[List[int], float]]:
     """
     inverte a ordem de um segmento da rota com atualização O(1)
     """
-    d = preparar_matriz_custo(grafo_np)
+    d = avaliador.d if avaliador is not None else preparar_matriz_custo(grafo_np)
     novos_cromossomos = []
 
-    for cromossomo_original_tuple in cromossomos:
+    for idx, cromossomo_original_tuple in enumerate(cromossomos):
         rota_orig, custo_orig = cromossomo_original_tuple
 
         if random.random() < probabilidade:
@@ -268,14 +308,29 @@ def mutacao_inversao(
             gene_1, gene_2 = random.sample(range(1, len(caminho) - 1), 2)
             gene_inicio = min(gene_1, gene_2)
             gene_fim = max(gene_1, gene_2)
-            if custo_orig is not None:
-                novo_custo = float(
-                    custo_orig + delta_inversao(caminho, gene_inicio, gene_fim - 1, d)
-                )
-                caminho[gene_inicio:gene_fim] = reversed(caminho[gene_inicio:gene_fim])
-            else:
-                caminho[gene_inicio:gene_fim] = reversed(caminho[gene_inicio:gene_fim])
-                novo_custo = calcular_custo(caminho, d)
+            try:
+                if custo_orig is not None:
+                    delta = (
+                        avaliador.delta_inversao(caminho, gene_inicio, gene_fim - 1)
+                        if avaliador is not None
+                        else delta_inversao(caminho, gene_inicio, gene_fim - 1, d)
+                    )
+                    novo_custo = float(custo_orig + delta)
+                    caminho[gene_inicio:gene_fim] = reversed(
+                        caminho[gene_inicio:gene_fim]
+                    )
+                else:
+                    caminho[gene_inicio:gene_fim] = reversed(
+                        caminho[gene_inicio:gene_fim]
+                    )
+                    novo_custo = (
+                        avaliador.calcular_custo(caminho)
+                        if avaliador is not None
+                        else calcular_custo(caminho, d)
+                    )
+            except LimiteAvaliacoesExcedido:
+                novos_cromossomos.extend(cromossomos[idx:])
+                break
             novos_cromossomos.append((caminho, novo_custo))
         else:
             novos_cromossomos.append(cromossomo_original_tuple)
@@ -287,25 +342,39 @@ def mutacao_swap(
     cromossomos: List[Tuple[List[int], float]],
     probabilidade: float,
     grafo_np: MatrizCusto,
+    avaliador: AvaliadorCusto | None = None,
 ) -> List[Tuple[List[int], float]]:
     """
     troca aleatoriamente dois vértices da rota com atualização O(1)
     """
-    d = preparar_matriz_custo(grafo_np)
+    d = avaliador.d if avaliador is not None else preparar_matriz_custo(grafo_np)
     novos_cromossomos = []
 
-    for cromossomo in cromossomos:
+    for idx, cromossomo in enumerate(cromossomos):
         rota_orig, custo_orig = cromossomo
 
         if random.random() < probabilidade:
             caminho = list(rota_orig)
             gene_1, gene_2 = random.sample(range(1, len(caminho) - 1), 2)
-            if custo_orig is not None:
-                novo_custo = float(custo_orig + delta_swap(caminho, gene_1, gene_2, d))
-                caminho[gene_1], caminho[gene_2] = caminho[gene_2], caminho[gene_1]
-            else:
-                caminho[gene_1], caminho[gene_2] = caminho[gene_2], caminho[gene_1]
-                novo_custo = calcular_custo(caminho, d)
+            try:
+                if custo_orig is not None:
+                    delta = (
+                        avaliador.delta_swap(caminho, gene_1, gene_2)
+                        if avaliador is not None
+                        else delta_swap(caminho, gene_1, gene_2, d)
+                    )
+                    novo_custo = float(custo_orig + delta)
+                    caminho[gene_1], caminho[gene_2] = caminho[gene_2], caminho[gene_1]
+                else:
+                    caminho[gene_1], caminho[gene_2] = caminho[gene_2], caminho[gene_1]
+                    novo_custo = (
+                        avaliador.calcular_custo(caminho)
+                        if avaliador is not None
+                        else calcular_custo(caminho, d)
+                    )
+            except LimiteAvaliacoesExcedido:
+                novos_cromossomos.extend(cromossomos[idx:])
+                break
             novos_cromossomos.append((caminho, novo_custo))
         else:
             novos_cromossomos.append((list(rota_orig), custo_orig))
@@ -421,30 +490,65 @@ def roleta(
 
 def algoritmo_genetico(
     grafo: pd.DataFrame,
-    populacao_inicial: List[Tuple[List[int], float]],
-    numero_iteracoes: int = 100,
+    populacao_inicial: List[Tuple[List[int], float]] | None = None,
+    numero_geracoes: int | None = None,
     taxa_mutacao: float = 0.4,
     mutacao: Callable = mutacao_inversao,
     selecao: Callable = elitismo,
     cruzamento_fn: Callable = cruzamento,
     renovacao: Callable = renovacao_elitismo,
     crossover_operator: Callable = crossover_ox,
+    n_avaliacoes: int = MAX_AVALIACOES,
+    tamanho_populacao: int = GA_POP_SIZE,
+    vertice_inicial: int = 1,
+    n_grasp: int = 28,
+    verbose: bool = False,
 ) -> List[Tuple[List[int], float]]:
     """
     Fluxo completo do Algoritmo Genético (GA).
+    Se `populacao_inicial` for None, gera a população estratificada dentro do
+    orçamento de `n_avaliacoes` e do tempo de execução do algoritmo.
+    Para ao atingir n_avaliacoes ou numero_geracoes (quando especificado).
     """
-    populacao_atual = list(populacao_inicial)
     grafo_np = grafo.to_numpy()
-    grafo_d = preparar_matriz_custo(grafo_np)
-    arg_cruz = grafo_d if cruzamento_fn is cruzamento else grafo_np
-    arg_mut = grafo_d if mutacao in (mutacao_inversao, mutacao_swap) else grafo_np
+    avaliador = AvaliadorCusto(grafo_np, max_avaliacoes=n_avaliacoes)
+    if populacao_inicial is None:
+        populacao_atual = criar_populacao(
+            grafo,
+            tamanho=tamanho_populacao,
+            vertice_inicial=vertice_inicial,
+            n_grasp=n_grasp,
+            avaliador=avaliador,
+            verbose=verbose,
+        )
+    else:
+        populacao_atual = list(populacao_inicial)
+    arg_cruz = avaliador.d if cruzamento_fn is cruzamento else grafo_np
+    arg_mut = avaliador.d if mutacao in (mutacao_inversao, mutacao_swap) else grafo_np
 
-    for _ in range(numero_iteracoes):
+    geracao = 0
+    while not avaliador.esgotado:
+        if numero_geracoes is not None and geracao >= numero_geracoes:
+            break
         genitores = selecao(populacao_atual, len(populacao_atual))
-        offsprings = cruzamento_fn(crossover_operator, genitores, arg_cruz)
-        offsprings = mutacao(offsprings, taxa_mutacao, arg_mut)
-        populacao_atual = renovacao(populacao_atual, offsprings, len(populacao_atual))
+        offsprings = (
+            cruzamento_fn(crossover_operator, genitores, arg_cruz, avaliador=avaliador)
+            if cruzamento_fn is cruzamento
+            else cruzamento_fn(crossover_operator, genitores, arg_cruz)
+        )
+        if not avaliador.esgotado:
+            offsprings = (
+                mutacao(offsprings, taxa_mutacao, arg_mut, avaliador=avaliador)
+                if mutacao in (mutacao_inversao, mutacao_swap)
+                else mutacao(offsprings, taxa_mutacao, arg_mut)
+            )
+        if offsprings:
+            populacao_atual = renovacao(
+                populacao_atual, offsprings, len(populacao_atual)
+            )
+        geracao += 1
 
+    print(f"Numero de geracoes: {geracao}")
     return populacao_atual
 
 
@@ -453,13 +557,14 @@ def executar_problema(
     matriz: pd.DataFrame,
     cromossomos: List[Tuple[List[int], float]],
     num_execucoes: int = 20,
-    num_geracoes: int = 100,
+    num_geracoes: int | None = None,
     taxa_mutacao: float = 0.4,
     mutacao: Callable = mutacao_inversao,
     selecao: Callable = elitismo,
     cruzamento_fn: Callable = cruzamento,
     renovacao: Callable = renovacao_elitismo,
     crossover_operator: Callable = crossover_ox,
+    n_avaliacoes: int = MAX_AVALIACOES,
     pasta_resultados: str = "resultados_genetico",
 ) -> Tuple[List[Tuple[List[int], float]], List[float]]:
     """
@@ -474,13 +579,14 @@ def executar_problema(
         resultado = algoritmo_genetico(
             grafo=matriz,
             populacao_inicial=cromossomos,
-            numero_iteracoes=num_geracoes,
+            numero_geracoes=num_geracoes,
             taxa_mutacao=taxa_mutacao,
             mutacao=mutacao,
             selecao=selecao,
             cruzamento_fn=cruzamento_fn,
             renovacao=renovacao,
             crossover_operator=crossover_operator,
+            n_avaliacoes=n_avaliacoes,
         )
         fim = time.perf_counter()
         tempos.append(fim - inicio)
@@ -501,7 +607,11 @@ def executar_problema(
         f.write(f"RESULTADOS - {nome_problema}\n")
         f.write("CONFIGURAÇÃO:\n")
         f.write(f"  Número de execuções: {num_execucoes}\n")
-        f.write(f"  Gerações por execução: {num_geracoes}\n")
+        f.write(
+            f"  Gerações por execução: "
+            f"{num_geracoes if num_geracoes is not None else 'sem limite (por avaliações)'}\n"
+        )
+        f.write(f"  Máximo de avaliações: {n_avaliacoes}\n")
         f.write(f"  Taxa de mutação: {taxa_mutacao}\n")
         f.write(f"{'=' * 60}\nESTATÍSTICAS GERAIS\n{'=' * 60}\n")
         f.write(f"Melhor caminho encontrado: {melhores[0][0]}\n")

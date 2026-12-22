@@ -7,6 +7,8 @@ import numpy as np
 import pandas as pd
 
 from src.cost import (
+    AvaliadorCusto,
+    LimiteAvaliacoesExcedido,
     MatrizCusto,
     calcular_custo,
     preparar_matriz_custo,
@@ -65,7 +67,11 @@ def inversao(solucao: List[int]) -> Generator[List[int], None, None]:
 # ==============================================================================
 
 
-def _passo_swap_inc(s: List[int], d: List[List[float]]) -> Tuple[bool, float]:
+def _passo_swap_inc(
+    s: List[int],
+    d: List[List[float]],
+    avaliador: AvaliadorCusto | None = None,
+) -> Tuple[bool, float]:
     """
     Entradas:
     * s: Solução inicial
@@ -82,6 +88,8 @@ def _passo_swap_inc(s: List[int], d: List[List[float]]) -> Tuple[bool, float]:
         prev_v, v, pos_v = s[i - 1] - 1, s[i] - 1, s[i + 1] - 1
         custo_x = d[prev_v][v] + d[v][pos_v]  # Custo total do v
         for j in range(i + 1, m - 1):
+            if avaliador is not None:
+                avaliador.registrar_avaliacao()
             # y -> j
             u, pos_u = s[j] - 1, s[j + 1] - 1
             # se sao adjacentes
@@ -100,7 +108,11 @@ def _passo_swap_inc(s: List[int], d: List[List[float]]) -> Tuple[bool, float]:
     return False, 0.0
 
 
-def _passo_shift_inc(s: List[int], d: List[List[float]]) -> Tuple[bool, float]:
+def _passo_shift_inc(
+    s: List[int],
+    d: List[List[float]],
+    avaliador: AvaliadorCusto | None = None,
+) -> Tuple[bool, float]:
     """ """
     m = len(s)
 
@@ -111,6 +123,8 @@ def _passo_shift_inc(s: List[int], d: List[List[float]]) -> Tuple[bool, float]:
         for j in range(1, m - 1):
             if j == i or j == i - 1:
                 continue
+            if avaliador is not None:
+                avaliador.registrar_avaliacao()
             if i < j:
                 v, pos_v = s[j] - 1, s[j + 1] - 1
                 # custo da ligacao direta sem u +
@@ -126,13 +140,19 @@ def _passo_shift_inc(s: List[int], d: List[List[float]]) -> Tuple[bool, float]:
 
 
 # TODO :Renomear para 2-opt
-def _passo_inversao_inc(s: List[int], d: List[List[float]]) -> Tuple[bool, float]:
+def _passo_inversao_inc(
+    s: List[int],
+    d: List[List[float]],
+    avaliador: AvaliadorCusto | None = None,
+) -> Tuple[bool, float]:
     """2-opt incremental. Custo O(n^2)"""
     m = len(s)
     for l in range(1, m - 2):
         a, b = s[l - 1] - 1, s[l] - 1
         rem_ab = d[a][b]
         for r in range(l + 1, m - 1):
+            if avaliador is not None:
+                avaliador.registrar_avaliacao()
             c, e = s[r] - 1, s[r + 1] - 1
             delta = (d[a][c] + d[b][e]) - (rem_ab + d[c][e])
             if delta < -_EPS:
@@ -142,7 +162,8 @@ def _passo_inversao_inc(s: List[int], d: List[List[float]]) -> Tuple[bool, float
 
 
 _PASSOS_INCREMENTAIS: Dict[
-    str, Callable[[List[int], List[List[float]]], Tuple[bool, float]]
+    str,
+    Callable[[List[int], List[List[float]], AvaliadorCusto | None], Tuple[bool, float]],
 ] = {
     "swap": _passo_swap_inc,
     "shift": _passo_shift_inc,
@@ -160,38 +181,52 @@ def busca_local_primeira_melhoria(
     custo_original: float,
     heuristica: Callable[[List[int]], Generator[List[int], None, None]],
     grafo_np: MatrizCusto,
+    avaliador: AvaliadorCusto | None = None,
 ) -> Tuple[List[int], float]:
     """
     Executa busca local usando a estratégia de primeira melhoria (First Improvement).
     Usa avaliação incrementalpara swap, shift e inversao (assumindo matriz
     simétrica em inversao); faz fallback para avaliação completa em heurísticas customizadas.
     """
-    d = preparar_matriz_custo(grafo_np)
+    d = avaliador.d if avaliador is not None else preparar_matriz_custo(grafo_np)
     passo_inc = _PASSOS_INCREMENTAIS.get(getattr(heuristica, "__name__", ""))
 
     if passo_inc is not None:
         solucao_atual = list(solucao)
         custo_atual = float(custo_original)
-        while True:
-            melhorou, delta = passo_inc(solucao_atual, d)
-            if not melhorou:
-                break
-            custo_atual += delta
+        try:
+            while True:
+                melhorou, delta = passo_inc(solucao_atual, d, avaliador)
+                if not melhorou:
+                    break
+                custo_atual += delta
+        except LimiteAvaliacoesExcedido:
+            pass
+        if avaliador is not None:
+            return solucao_atual, avaliador.calcular_custo(solucao_atual, contar=False)
         return solucao_atual, calcular_custo(solucao_atual, d)
 
     custo_atual = float(custo_original)
     solucao_atual = solucao
     melhoria = True
 
-    while melhoria:
-        melhoria = False
-        for nova_solucao in heuristica(solucao_atual):
-            novo_custo = calcular_custo(nova_solucao, d)
-            if novo_custo < custo_atual - _EPS:
-                solucao_atual = nova_solucao
-                custo_atual = novo_custo
-                melhoria = True
-                break
+    # Fallback para o calcular custo normal
+    try:
+        while melhoria:
+            melhoria = False
+            for nova_solucao in heuristica(solucao_atual):
+                novo_custo = (
+                    avaliador.calcular_custo(nova_solucao)
+                    if avaliador is not None
+                    else calcular_custo(nova_solucao, d)
+                )
+                if novo_custo < custo_atual - _EPS:
+                    solucao_atual = nova_solucao
+                    custo_atual = novo_custo
+                    melhoria = True
+                    break
+    except LimiteAvaliacoesExcedido:
+        pass
 
     return solucao_atual, custo_atual
 
@@ -201,13 +236,14 @@ def busca_local_basic_vnd(
     custo_inicial: float,
     heuristicas_busca_local: List[Callable],
     grafo_np: MatrizCusto,
+    avaliador: AvaliadorCusto | None = None,
 ) -> Tuple[List[int], float, Dict[str, int], int]:
     """
     Basic Variable Neighborhood Descent (Basic-VND).
     Explora sequencialmente uma lista de vizinhanças. Sempre que uma melhoria
     é encontrada, reinicia na primeira vizinhança (k = 0).
     """
-    d = preparar_matriz_custo(grafo_np)
+    d = avaliador.d if avaliador is not None else preparar_matriz_custo(grafo_np)
     melhor_caminho = list(solucao_inicial)
     melhor_custo = float(custo_inicial)
 
@@ -223,7 +259,7 @@ def busca_local_basic_vnd(
         execucoes_por_heuristica[heuristica.__name__] += 1
 
         solucao, custo_local = busca_local_primeira_melhoria(
-            melhor_caminho, melhor_custo, heuristica, d
+            melhor_caminho, melhor_custo, heuristica, d, avaliador=avaliador
         )
 
         if custo_local < melhor_custo - _EPS:
@@ -233,6 +269,9 @@ def busca_local_basic_vnd(
         else:
             k += 1
 
+        if avaliador is not None and avaliador.esgotado:
+            break
+
     return melhor_caminho, melhor_custo, execucoes_por_heuristica, num_reinicios_vnd
 
 
@@ -241,6 +280,7 @@ def busca_local_pipe_vnd(
     custo_inicial: float,
     heuristicas_busca_local: List[Callable],
     grafo_np: MatrizCusto,
+    avaliador: AvaliadorCusto | None = None,
 ) -> Tuple[List[int], float, Dict[str, int], int]:
     """
     Pipe Variable Neighborhood Descent (Pipe-VND).
@@ -248,35 +288,47 @@ def busca_local_pipe_vnd(
     atual enquanto houver melhoria e, ao atingir ótimo local nela, avança para
     a próxima vizinhança (k + 1) sem reiniciar em k = 0.
     """
-    d = preparar_matriz_custo(grafo_np)
+    d = avaliador.d if avaliador is not None else preparar_matriz_custo(grafo_np)
     caminho_atual = list(solucao_inicial)
     custo_atual = float(custo_inicial)
     execucoes_por_heuristica = {h.__name__: 0 for h in heuristicas_busca_local}
 
-    for heuristica in heuristicas_busca_local:
-        nome = heuristica.__name__
-        passo_inc = _PASSOS_INCREMENTAIS.get(nome)
-        melhoria = True
+    try:
+        for heuristica in heuristicas_busca_local:
+            nome = heuristica.__name__
+            passo_inc = _PASSOS_INCREMENTAIS.get(nome)
+            melhoria = True
 
-        if passo_inc is not None:
-            while melhoria:
-                execucoes_por_heuristica[nome] += 1
-                melhoria, delta = passo_inc(caminho_atual, d)
-                if melhoria:
-                    custo_atual += delta
-        else:
-            while melhoria:
-                melhoria = False
-                execucoes_por_heuristica[nome] += 1
-                for nova_solucao in heuristica(caminho_atual):
-                    novo_custo = calcular_custo(nova_solucao, d)
-                    if novo_custo < custo_atual - _EPS:
-                        caminho_atual = nova_solucao
-                        custo_atual = novo_custo
-                        melhoria = True
-                        break
+            if passo_inc is not None:
+                while melhoria:
+                    execucoes_por_heuristica[nome] += 1
+                    melhoria, delta = passo_inc(caminho_atual, d, avaliador)
+                    if melhoria:
+                        custo_atual += delta
+            else:
+                while melhoria:
+                    melhoria = False
+                    execucoes_por_heuristica[nome] += 1
+                    for nova_solucao in heuristica(caminho_atual):
+                        novo_custo = (
+                            avaliador.calcular_custo(nova_solucao)
+                            if avaliador is not None
+                            else calcular_custo(nova_solucao, d)
+                        )
+                        if novo_custo < custo_atual - _EPS:
+                            caminho_atual = nova_solucao
+                            custo_atual = novo_custo
+                            melhoria = True
+                            break
+    except LimiteAvaliacoesExcedido:
+        pass
 
-    return caminho_atual, calcular_custo(caminho_atual, d), execucoes_por_heuristica, 0
+    custo_final = (
+        avaliador.calcular_custo(caminho_atual, contar=False)
+        if avaliador is not None
+        else calcular_custo(caminho_atual, d)
+    )
+    return caminho_atual, custo_final, execucoes_por_heuristica, 0
 
 
 # ==============================================================================

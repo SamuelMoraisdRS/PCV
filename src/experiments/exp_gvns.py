@@ -16,7 +16,7 @@ import pandas as pd
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
-from src.config import DEFAULT_RESULTS_DIR, SEEDS, GVNS_K_MAX, GVNS_MAX_ITER
+from src.config import DEFAULT_RESULTS_DIR, SEEDS, GVNS_K_MAX, MAX_AVALIACOES
 from src.data_loader import get_problem_instances
 from src.local_search import swap, shift, inversao, busca_local_pipe_vnd
 from src.metaheuristics.gvns import gvns, swap_random, shift_random, inversao_random
@@ -28,11 +28,12 @@ def executar_experimento_gvns(
     seeds: List[int] | None = None,
     alvos_ids: List[int] | None = None,
     k_max: int = GVNS_K_MAX,
-    max_iter: int = GVNS_MAX_ITER,
+    max_iter_sem_melhoria: int | None = None,
+    n_avaliacoes: int = MAX_AVALIACOES,
     excel_path: str | Path | None = None,
     output_dir: str | Path | None = None,
     salvar_csv: bool = True,
-    verbose: bool = True
+    verbose: bool = True,
 ) -> pd.DataFrame:
     """
     Aplica o algoritmo GVNS a partir das melhores soluções do pipeline HC + BLs.
@@ -57,11 +58,16 @@ def executar_experimento_gvns(
         if latest_csv.exists():
             df_placar_hc_bl = pd.read_csv(latest_csv)
             # Converter coluna Melhor Rota de string para lista se necessário
-            if isinstance(df_placar_hc_bl['Melhor Rota'].iloc[0], str):
-                df_placar_hc_bl['Melhor Rota'] = df_placar_hc_bl['Melhor Rota'].apply(ast.literal_eval)
+            if isinstance(df_placar_hc_bl["Melhor Rota"].iloc[0], str):
+                df_placar_hc_bl["Melhor Rota"] = df_placar_hc_bl["Melhor Rota"].apply(
+                    ast.literal_eval
+                )
         else:
             _, df_placar_hc_bl, _ = executar_experimento_hc_bl(
-                excel_path=excel_path, output_dir=out_dir, salvar_csv=True, verbose=verbose
+                excel_path=excel_path,
+                output_dir=out_dir,
+                salvar_csv=True,
+                verbose=verbose,
             )
 
     buscas_locais_perturbacao = [swap_random, shift_random, inversao_random]
@@ -70,15 +76,15 @@ def executar_experimento_gvns(
     resultados_gvns: Dict[int, Dict] = {}
 
     for _, row in df_placar_hc_bl.iterrows():
-        id_problema = int(row['ID'])
+        id_problema = int(row["ID"])
         if alvos_ids is not None and id_problema not in alvos_ids:
             continue
 
-        nome_instancia = row['Problema']
-        rota_inicial = row['Melhor Rota']
+        nome_instancia = row["Problema"]
+        rota_inicial = row["Melhor Rota"]
         if isinstance(rota_inicial, str):
             rota_inicial = ast.literal_eval(rota_inicial)
-        custo_inicial = float(row['Melhor Custo Final'])
+        custo_inicial = float(row["Melhor Custo Final"])
 
         grafo_atual = mapeamento_problemas.get(id_problema)
         if grafo_atual is None:
@@ -89,15 +95,17 @@ def executar_experimento_gvns(
         grafo_np = grafo_atual.to_numpy()
 
         resultados_gvns[id_problema] = {
-            'Nome': nome_instancia,
-            'custos': [],
-            'tempos': [],
-            'melhor_rota': None,
-            'melhor_custo': float('inf')
+            "Nome": nome_instancia,
+            "custos": [],
+            "tempos": [],
+            "melhor_rota": None,
+            "melhor_custo": float("inf"),
         }
 
         if verbose:
-            print(f"\nExecutando GVNS para o Problema ID {id_problema} ({nome_instancia}) com {len(seeds)} seeds...")
+            print(
+                f"\nExecutando GVNS para o Problema ID {id_problema} ({nome_instancia}) com {len(seeds)} seeds..."
+            )
 
         for seed in seeds:
             t0 = time.perf_counter()
@@ -110,39 +118,46 @@ def executar_experimento_gvns(
                 grafo_np=grafo_np,
                 seed=seed,
                 k_max=k_max,
-                max_iter=max_iter,
-                verbose=False
+                max_iter_sem_melhoria=max_iter_sem_melhoria,
+                n_avaliacoes=n_avaliacoes,
+                verbose=verbose,
             )
             tempo_exec = time.perf_counter() - t0
 
-            resultados_gvns[id_problema]['custos'].append(custo_gvns)
-            resultados_gvns[id_problema]['tempos'].append(tempo_exec)
+            resultados_gvns[id_problema]["custos"].append(custo_gvns)
+            resultados_gvns[id_problema]["tempos"].append(tempo_exec)
 
-            if custo_gvns < resultados_gvns[id_problema]['melhor_custo']:
-                resultados_gvns[id_problema]['melhor_custo'] = custo_gvns
-                resultados_gvns[id_problema]['melhor_rota'] = rota_gvns
+            if custo_gvns < resultados_gvns[id_problema]["melhor_custo"]:
+                resultados_gvns[id_problema]["melhor_custo"] = custo_gvns
+                resultados_gvns[id_problema]["melhor_rota"] = rota_gvns
 
             if verbose:
-                print(f"  Seed {seed} concluída em {tempo_exec:.3f}s | Custo: {custo_gvns:.2f}")
+                print(
+                    f"  Seed {seed} concluída em {tempo_exec:.3f}s | Custo: {custo_gvns:.2f}"
+                )
 
     linhas_tabela_gvns = []
     for id_problema in sorted(resultados_gvns.keys()):
         dados = resultados_gvns[id_problema]
-        custos = np.array(dados['custos'])
-        tempos = np.array(dados['tempos'])
+        custos = np.array(dados["custos"])
+        tempos = np.array(dados["tempos"])
 
         melhor_custo = float(custos.min()) if len(custos) > 0 else 0.0
-        freq_melhor = int(np.sum(np.isclose(custos, melhor_custo))) if len(custos) > 0 else 0
+        freq_melhor = (
+            int(np.sum(np.isclose(custos, melhor_custo))) if len(custos) > 0 else 0
+        )
 
-        linhas_tabela_gvns.append({
-            'ID': id_problema,
-            'Instância': dados['Nome'],
-            'GVNS Custo Médio': f"{custos.mean():.2f} ± {custos.std():.2f}",
-            'GVNS Melhor Custo': f"{melhor_custo:.2f}",
-            'GVNS Freq. Melhor': f"{freq_melhor}x",
-            'GVNS Tempo Médio (s)': f"{tempos.mean():.3f}s",
-            'Melhor Rota Encontrada': dados['melhor_rota']
-        })
+        linhas_tabela_gvns.append(
+            {
+                "ID": id_problema,
+                "Instância": dados["Nome"],
+                "GVNS Custo Médio": f"{custos.mean():.2f} ± {custos.std():.2f}",
+                "GVNS Melhor Custo": f"{melhor_custo:.2f}",
+                "GVNS Freq. Melhor": f"{freq_melhor}x",
+                "GVNS Tempo Médio (s)": f"{tempos.mean():.3f}s",
+                "Melhor Rota Encontrada": dados["melhor_rota"],
+            }
+        )
 
     df_comparativo_gvns = pd.DataFrame(linhas_tabela_gvns)
 
@@ -157,9 +172,25 @@ def executar_experimento_gvns(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Executa o experimento GVNS.")
-    parser.add_argument("--instances", type=int, nargs="+", default=None, help="IDs das instâncias alvo (ex: 11 12)")
-    parser.add_argument("--seeds", type=int, nargs="+", default=None, help="Lista de seeds personalizadas")
-    parser.add_argument("--quick", action="store_true", help="Execução rápida de teste (instâncias 11 e 12 com 2 seeds)")
+    parser.add_argument(
+        "--instances",
+        type=int,
+        nargs="+",
+        default=None,
+        help="IDs das instâncias alvo (ex: 11 12)",
+    )
+    parser.add_argument(
+        "--seeds",
+        type=int,
+        nargs="+",
+        default=None,
+        help="Lista de seeds personalizadas",
+    )
+    parser.add_argument(
+        "--quick",
+        action="store_true",
+        help="Execução rápida de teste (instâncias 11 e 12 com 2 seeds)",
+    )
     args = parser.parse_args()
 
     alvos = [11, 12] if args.quick else args.instances
@@ -167,4 +198,14 @@ if __name__ == "__main__":
 
     df_res = executar_experimento_gvns(alvos_ids=alvos, seeds=s)
     print("\n--- Resultados Experimentais GVNS ---")
-    print(df_res[['ID', 'Instância', 'GVNS Custo Médio', 'GVNS Melhor Custo', 'GVNS Tempo Médio (s)']])
+    print(
+        df_res[
+            [
+                "ID",
+                "Instância",
+                "GVNS Custo Médio",
+                "GVNS Melhor Custo",
+                "GVNS Tempo Médio (s)",
+            ]
+        ]
+    )

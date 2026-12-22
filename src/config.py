@@ -36,10 +36,14 @@ TAG_TO_ID = {tag: idx + 1 for idx, tag in enumerate(MAPPER_TAGS.values())}
 ID_TO_TAG = {v: k for k, v in TAG_TO_ID.items()}
 
 # Default Metaheuristic Parameters
+MAX_AVALIACOES = 1_000_000
 
 # GVNS
-GVNS_K_MAX = 3
-GVNS_MAX_ITER = 20
+GVNS_K_MAX = 10
+GVNS_MAX_ITER_SEM_MELHORIA = 100
+
+# GRASP
+GRASP_ALPHA_CLASSIC = 0.15
 
 # Genetic Algorithm (GA)
 GA_POP_SIZE = 40

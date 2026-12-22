@@ -25,6 +25,7 @@ from src.metaheuristics.genetic import (
     roleta,
     cruzamento,
 )
+from src.metaheuristics.grasp_gvns import grasp_gvns
 from src.metaheuristics.memetic import algoritmo_memetico
 
 __all__ = [
@@ -48,4 +49,5 @@ __all__ = [
     "roleta",
     "cruzamento",
     "algoritmo_memetico",
+    "grasp_gvns",
 ]
