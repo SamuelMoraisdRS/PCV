@@ -31,7 +31,7 @@ def grasp_gvns(
     alpha: float = GRASP_ALPHA_CLASSIC,
     vertice_inicial: int = 1,
     k_max: int = GVNS_K_MAX,
-    max_iter_sem_melhoria: int = GVNS_MAX_ITER_SEM_MELHORIA,
+    max_iter_sem_melhoria: int | None = None,
     n_avaliacoes: int = MAX_AVALIACOES,
     buscas_locais_perturbacao: List[Callable[[List[int]], List[int]]] | None = None,
     heuristicas_busca_local: List[Callable] | None = None,
@@ -83,7 +83,7 @@ def grasp_gvns(
             melhor_caminho = list(solucao_grasp)
             melhor_custo = custo_grasp
 
-        print(f"Avaliador antes do GVNS: {avaliador.avaliacoes}")
+        # print(f"Avaliador antes do GVNS: {avaliador.avaliacoes}")
         solucao_gvns, custo_gvns = gvns(
             solucao_inicial=solucao_grasp,
             custo_inicial=custo_grasp,
@@ -102,14 +102,14 @@ def grasp_gvns(
             melhor_caminho = list(solucao_gvns)
             melhor_custo = custo_gvns
 
-        print(f"Avaliador depois do GVNS: {avaliador.avaliacoes}")
+        # print(f"Avaliador depois do GVNS: {avaliador.avaliacoes}")
 
         iter_grasp += 1
-        if verbose:
-            print(
-                f"GRASP-GVNS iter {iter_grasp} | "
-                f"Melhor: {melhor_custo:.2f} | "
-                f"Avaliações: {avaliador.avaliacoes}/{n_avaliacoes}"
-            )
+        # if verbose:
+        # print(
+        #    f"GRASP-GVNS iter {iter_grasp} | "
+        #    f"Melhor: {melhor_custo:.2f} | "
+        #    f"Avaliações: {avaliador.avaliacoes}/{n_avaliacoes}"
+        # )
 
     return melhor_caminho, melhor_custo
