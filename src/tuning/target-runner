@@ -15,20 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.config import (
-    DEFAULT_EXCEL_PATH,
-    GA_NUM_GERACOES,
-    GA_POP_SIZE,
-    GA_TAXA_MUTACAO,
-    GRASP_ALPHA_CLASSIC,
-    GVNS_K_MAX,
-    GVNS_MAX_ITER_SEM_MELHORIA,
-    MAX_AVALIACOES,
-    MEMETIC_NUM_GERACOES,
-    MEMETIC_POP_SIZE,
-    MEMETIC_PROB_BUSCA_LOCAL,
-    MEMETIC_TAXA_MUTACAO,
-)
+from src.config import DEFAULT_EXCEL_PATH
 from src.constructive import vizinho_mais_proximo
 from src.data_loader import get_problem_instances
 from src.local_search import busca_local_pipe_vnd, inversao, shift, swap
@@ -40,12 +27,12 @@ from src.metaheuristics.memetic import algoritmo_memetico
 
 # Retirados do artigo do SBPO
 INSTANCIAS_SELECIONADAS = [4, 6, 8, 11]
+N_AVALIACOES = 1_000_000
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="irace target-runner para PCV")
     parser.add_argument("--algoritmo", required=True)
-    parser.add_argument("--n_avaliacoes", type=int, default=MAX_AVALIACOES)
 
     # GVNS / GRASP-GVNS / GRASP
     parser.add_argument("--k_max", type=int, default=None)
@@ -57,14 +44,49 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--ag_pop", type=int, default=None)
     parser.add_argument("--ag_mut", type=float, default=None)
     parser.add_argument("--ag_geracoes", type=int, default=None)
+    parser.add_argument("--ag_prop_gulosas", type=float, default=None)
 
     # Algoritmo Memético (AM)
     parser.add_argument("--am_pop", type=int, default=None)
     parser.add_argument("--am_mut", type=float, default=None)
     parser.add_argument("--am_geracoes", type=int, default=None)
     parser.add_argument("--am_prob_bl", type=float, default=None)
+    parser.add_argument("--am_prop_gulosas", type=float, default=None)
 
     return parser
+
+
+PARAMETROS_OBRIGATORIOS = {
+    "grasp_gvns": ("alpha", "k_max"),
+    "gvns": ("k_max",),
+    "grasp_alpha": ("alpha",),
+    "grasp_mean": (),
+    "grasp_mean_alpha": ("alpha_mean",),
+    "ag": ("ag_pop", "ag_mut", "ag_prop_gulosas"),
+    "am": ("am_pop", "am_mut", "am_prob_bl", "am_prop_gulosas"),
+}
+
+
+def validar_parametros(args: argparse.Namespace) -> None:
+    if args.algoritmo not in PARAMETROS_OBRIGATORIOS:
+        print(
+            f"Erro: algoritmo desconhecido '{args.algoritmo}'.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    faltantes = [
+        f"--{nome}"
+        for nome in PARAMETROS_OBRIGATORIOS[args.algoritmo]
+        if getattr(args, nome) is None
+    ]
+    if faltantes:
+        print(
+            f"Erro: parâmetros de tuning obrigatórios ausentes para '{args.algoritmo}': "
+            f"{', '.join(faltantes)}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
 
 def executar_algoritmo(args: argparse.Namespace, grafo_df, seed: int) -> float:
@@ -78,7 +100,7 @@ def executar_algoritmo(args: argparse.Namespace, grafo_df, seed: int) -> float:
             alpha=args.alpha,
             k_max=args.k_max,
             max_iter_sem_melhoria=args.max_iter,
-            n_avaliacoes=args.n_avaliacoes,
+            n_avaliacoes=N_AVALIACOES,
             verbose=False,
         )
         return float(custo)
@@ -95,7 +117,7 @@ def executar_algoritmo(args: argparse.Namespace, grafo_df, seed: int) -> float:
             seed=seed,
             k_max=args.k_max,
             max_iter_sem_melhoria=args.max_iter,
-            n_avaliacoes=args.n_avaliacoes,
+            n_avaliacoes=N_AVALIACOES,
             verbose=False,
         )
         return float(custo)
@@ -106,7 +128,7 @@ def executar_algoritmo(args: argparse.Namespace, grafo_df, seed: int) -> float:
             alpha=args.alpha,
             max_iter_sem_melhoria=args.max_iter,
             heuristicas_busca_local=heuristicas_bl,
-            n_avaliacoes=args.n_avaliacoes,
+            n_avaliacoes=N_AVALIACOES,
         )
         return float(custo)
 
@@ -115,7 +137,7 @@ def executar_algoritmo(args: argparse.Namespace, grafo_df, seed: int) -> float:
             grafo=grafo_df,
             max_iter_sem_melhoria=args.max_iter,
             heuristicas_busca_local=heuristicas_bl,
-            n_avaliacoes=args.n_avaliacoes,
+            n_avaliacoes=N_AVALIACOES,
         )
         return float(custo)
 
@@ -125,7 +147,7 @@ def executar_algoritmo(args: argparse.Namespace, grafo_df, seed: int) -> float:
             alpha=args.alpha_mean,
             max_iter_sem_melhoria=args.max_iter,
             heuristicas_busca_local=heuristicas_bl,
-            n_avaliacoes=args.n_avaliacoes,
+            n_avaliacoes=N_AVALIACOES,
         )
         return float(custo)
 
@@ -135,7 +157,8 @@ def executar_algoritmo(args: argparse.Namespace, grafo_df, seed: int) -> float:
             numero_geracoes=args.ag_geracoes,
             taxa_mutacao=args.ag_mut,
             tamanho_populacao=args.ag_pop,
-            n_avaliacoes=args.n_avaliacoes,
+            proporcao_gulosas=args.ag_prop_gulosas,
+            n_avaliacoes=N_AVALIACOES,
             verbose=False,
         )
         return float(min(populacao, key=lambda item: item[1])[1])
@@ -147,7 +170,8 @@ def executar_algoritmo(args: argparse.Namespace, grafo_df, seed: int) -> float:
             taxa_mutacao=args.am_mut,
             probabilidade_busca_local=args.am_prob_bl,
             tamanho_populacao=args.am_pop,
-            n_avaliacoes=args.n_avaliacoes,
+            proporcao_gulosas=args.am_prop_gulosas,
+            n_avaliacoes=N_AVALIACOES,
             verbose=False,
         )
         return float(min(pop_final, key=lambda item: item[1])[1])
@@ -187,6 +211,7 @@ def main() -> None:
 
     parser = build_parser()
     args, _ = parser.parse_known_args(sys.argv[5:])
+    validar_parametros(args)
 
     random.seed(seed)
     np.random.seed(seed)

@@ -9,7 +9,7 @@ from collections.abc import Callable
 
 import pandas as pd
 
-from src.config import MAX_AVALIACOES, MEMETIC_POP_SIZE
+from src.config import MAX_AVALIACOES, MEMETIC_POP_SIZE, MEMETIC_PROP_GREEDY
 from src.cost import AvaliadorCusto, LimiteAvaliacoesExcedido
 from src.local_search import busca_local_pipe_vnd
 from src.metaheuristics.genetic import (
@@ -38,7 +38,7 @@ def algoritmo_memetico(
     n_avaliacoes: int = MAX_AVALIACOES,
     tamanho_populacao: int = MEMETIC_POP_SIZE,
     vertice_inicial: int = 1,
-    proporcao_gulosas: float = 0.2,
+    proporcao_gulosas: float = MEMETIC_PROP_GREEDY,
     verbose: bool = True,
 ) -> tuple[list[tuple[list[int], float]], list[tuple[list[int], float]], list[float]]:
     """
