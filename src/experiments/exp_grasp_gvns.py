@@ -18,8 +18,8 @@ if __name__ == "__main__":
 
 from src.config import (
     DEFAULT_RESULTS_DIR,
-    GRASP_ALPHA_CLASSIC,
-    GVNS_K_MAX,
+    GRASP_GVNS_ALPHA,
+    GRASP_GVNS_K_MAX,
     GVNS_MAX_ITER_SEM_MELHORIA,
     MAX_AVALIACOES,
     SEEDS,
@@ -31,9 +31,9 @@ from src.metaheuristics.grasp_gvns import grasp_gvns
 def executar_experimento_grasp_gvns(
     seeds: List[int] | None = None,
     alvos_ids: List[int] | None = None,
-    alpha: float = GRASP_ALPHA_CLASSIC,
-    k_max: int = GVNS_K_MAX,
-    max_iter: int = GVNS_MAX_ITER_SEM_MELHORIA,
+    alpha: float = GRASP_GVNS_ALPHA,
+    k_max: int = GRASP_GVNS_K_MAX,
+    max_iter: int | None = None,
     n_avaliacoes: int = MAX_AVALIACOES,
     excel_path: str | Path | None = None,
     output_dir: str | Path | None = None,
@@ -46,7 +46,8 @@ def executar_experimento_grasp_gvns(
     out_dir = Path(output_dir or DEFAULT_RESULTS_DIR)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    print("Entrou no experimento")
+    print(f"alpha: {alpha}")
+    print(f"k_max: {k_max}")
     print(f"Lista de instancias recebida: {alvos_ids}")
     if seeds is None:
         seeds = list(SEEDS)

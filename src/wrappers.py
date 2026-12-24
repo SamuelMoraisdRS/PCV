@@ -4,7 +4,14 @@ High-level method wrappers for simple method invocations as in notebook Cell 79.
 
 import pandas as pd
 
-from src.config import MAX_AVALIACOES
+from src.config import (
+    MAX_AVALIACOES,
+    GA_TAXA_MUTACAO,
+    GA_POP_SIZE,
+    MEMETIC_POP_SIZE,
+    MEMETIC_TAXA_MUTACAO,
+    MEMETIC_PROB_BUSCA_LOCAL,
+)
 from src.constructive import insercao_mais_barata, vizinho_mais_proximo
 from src.local_search import (
     busca_local_primeira_melhoria,
@@ -62,7 +69,7 @@ def m_ga(
         grafo,
         populacao,
         numero_geracoes=numero_geracoes,
-        taxa_mutacao=0.4,
+        taxa_mutacao=GA_TAXA_MUTACAO,
         mutacao=mutacao_inversao,
         selecao=elitismo,
         cruzamento_fn=cruzamento,
@@ -84,13 +91,13 @@ def m_memetico(
         grafo,
         populacao,
         numero_geracoes=numero_geracoes,
-        taxa_mutacao=0.3,
+        taxa_mutacao=MEMETIC_TAXA_MUTACAO,
         mutacao=mutacao_inversao,
         selecao=elitismo,
         cruzamento_fn=cruzamento,
         renovacao=renovacao_elitismo,
         heuristicas_busca_local=[swap, shift, inversao],
-        probabilidade_busca_local=0.2,
+        probabilidade_busca_local=MEMETIC_PROB_BUSCA_LOCAL,
         n_avaliacoes=n_avaliacoes,
         verbose=verbose,
     )
