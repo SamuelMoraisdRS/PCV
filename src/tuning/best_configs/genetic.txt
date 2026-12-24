@@ -1,33 +1,199 @@
-Best-so-far configuration:          98    mean value:      970.9750000
-Description of the best-so-far configuration:
-   .ID. algoritmo ag_pop ag_mut .PARENT.
-98   98        ag     97 0.3304       44
+(.venv) ╭─samuelmorais ~/ufrn/tcc/PCV/src ‹feat/tuning●› 
+╰─$ irace --scenario tuning/scenario_genetic.txt && irace --scenario tuning/scenario_memetic.txt                                                                                                                                     1 ↵
+#------------------------------------------------------------------------------
+# irace: An implementation in R of (Elitist) Iterated Racing
+# Version: 4.5.1.d5507ea
+# Copyright (C) 2010-2025
+# Manuel Lopez-Ibanez     <manuel.lopez-ibanez@manchester.ac.uk>
+# Jeremie Dubois-Lacoste
+# Leslie Perez Caceres    <leslie.perez.caceres@ulb.ac.be>
+#
+# This is free software, and you are welcome to redistribute it under certain
+# conditions.  See the GNU General Public License for details. There is NO
+# WARRANTY; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+#
+# irace builds upon previous code from the race package:
+#     race: Racing methods for the selection of the best
+#     Copyright (C) 2003 Mauro Birattari
+#------------------------------------------------------------------------------
+# installed at: /usr/local/lib/R/site-library/irace
+# called with: --scenario tuning/scenario_genetic.txt
+# 2026-12-23 18:44:41 -03: Reading parameter file '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/parameters_genetic.txt'.
+# 2026-12-23 18:44:41 -03: Initialization
+# Elitist race
+# Elitist new instances: 1
+# Elitist limit: 2
+# nbIterations: 3
+# minNbSurvival: 3
+# nbParameters: 2
+# seed: 12345
+# confidence level: 0.95
+# budget: 1500
+# mu: 5
+# deterministic: FALSE
 
-# 2026-12-22 15:38:05 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+# 2026-12-23 18:44:42 -03: Iteration 1 of 3
+# experimentsUsed: 0
+# remainingBudget: 1500
+# currentBudget: 500
+# nbConfigurations: 83
+# Markers:
+     x No test is performed.
+     c Configurations are discarded only due to capping.
+     - The test is performed and some configurations are discarded.
+     = The test is performed but no configuration is discarded.
+     ! The test is performed and configurations could be discarded but elite configurations are preserved.
+     . Alive configurations were already evaluated on this instance and nothing is discarded.
+     : All alive configurations are elite, but some need to be evaluated on this instance.
+
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+| |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+|x|          1|         83|         15|     1245.000000|         83|00:13:24|   NA|  NA|    NA|
+|x|          2|         83|         15|     925.5000000|        166|00:09:56|+0.21|0.60|0.6938|
+|x|          3|         83|         15|     731.9666667|        249|00:08:36|+0.10|0.40|0.5606|
+|x|          4|         83|         31|     967.2250000|        332|00:16:08|+0.04|0.28|0.7125|
+|=|          5|         83|         31|     842.7600000|        415|00:08:44|+0.03|0.23|0.5757|
+|=|          6|         83|          8|     907.9666667|        498|00:13:20|+0.03|0.19|0.6454|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+Best-so-far configuration:           8    mean value:      907.9666667
+Description of the best-so-far configuration:
+  .ID. algoritmo ag_pop ag_mut .PARENT.
+8    8        ag     91 0.3353       NA
+
+# 2026-12-23 19:54:53 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+   algoritmo ag_pop ag_mut
+8         ag     91 0.3353
+45        ag     88 0.1595
+50        ag     95 0.4548
+# 2026-12-23 19:54:53 -03: Iteration 2 of 3
+# experimentsUsed: 498
+# remainingBudget: 1002
+# currentBudget: 501
+# nbConfigurations: 74
+# Markers:
+     x No test is performed.
+     c Configurations are discarded only due to capping.
+     - The test is performed and some configurations are discarded.
+     = The test is performed but no configuration is discarded.
+     ! The test is performed and configurations could be discarded but elite configurations are preserved.
+     . Alive configurations were already evaluated on this instance and nothing is discarded.
+     : All alive configurations are elite, but some need to be evaluated on this instance.
+
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+| |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+|x|          7|         74|         91|     1685.000000|         74|00:14:14|   NA|  NA|    NA|
+|x|          1|         74|         99|     1474.000000|        145|00:11:41|-0.11|0.45|1.1715|
+|x|          2|         74|         99|     1184.666667|        216|00:08:49|+0.06|0.37|0.9644|
+|x|          5|         74|         99|     974.7250000|        287|00:07:46|+0.04|0.28|0.7288|
+|=|          4|         74|        129|     1124.180000|        358|00:13:38|+0.01|0.21|0.7772|
+|=|          3|         74|        129|     994.3000000|        429|00:07:23|+0.01|0.17|0.6497|
+|=|          6|         74|        114|     1029.114286|        500|00:11:25|+0.01|0.15|0.7150|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+Best-so-far configuration:         114    mean value:      1029.114286
+Description of the best-so-far configuration:
+    .ID. algoritmo ag_pop ag_mut .PARENT.
+114  114        ag     92 0.4287       50
+
+# 2026-12-23 21:09:52 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
     algoritmo ag_pop ag_mut
-98         ag     97 0.3304
-200        ag     97 0.3313
-168        ag     98 0.3292
-# 2026-12-22 15:38:05 -03: Stopped because there is not enough budget left to race more than the minimum (3).
+114        ag     92 0.4287
+150        ag     92 0.4496
+129        ag     91 0.3410
+# 2026-12-23 21:09:52 -03: Iteration 3 of 3
+# experimentsUsed: 998
+# remainingBudget: 502
+# currentBudget: 502
+# nbConfigurations: 65
+# Markers:
+     x No test is performed.
+     c Configurations are discarded only due to capping.
+     - The test is performed and some configurations are discarded.
+     = The test is performed but no configuration is discarded.
+     ! The test is performed and configurations could be discarded but elite configurations are preserved.
+     . Alive configurations were already evaluated on this instance and nothing is discarded.
+     : All alive configurations are elite, but some need to be evaluated on this instance.
+
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+| |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+|x|          8|         65|        114|     606.0000000|         65|00:07:56|   NA|  NA|    NA|
+|x|          7|         65|        157|     1147.500000|        127|00:11:52|+0.02|0.51|0.9581|
+|x|          5|         65|        157|     879.9666667|        189|00:06:39|+0.01|0.34|0.6476|
+|x|          6|         65|        157|     965.7250000|        251|00:12:22|+0.01|0.26|0.7302|
+|=|          4|         65|        157|     1112.980000|        313|00:11:59|+0.04|0.23|0.7708|
+|=|          1|         65|        170|     1141.816667|        375|00:09:29|+0.06|0.21|0.7868|
+|=|          3|         65|        170|     1027.971429|        437|00:06:22|+0.05|0.18|0.6792|
+|-|          2|         46|        170|     975.2250000|        499|00:07:17|-0.04|0.09|0.7501|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+Best-so-far configuration:         170    mean value:      975.2250000
+Description of the best-so-far configuration:
+    .ID. algoritmo ag_pop ag_mut .PARENT.
+170  170        ag     89 0.4397      114
+
+# 2026-12-23 22:23:51 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+    algoritmo ag_pop ag_mut
+170        ag     89 0.4397
+162        ag     92 0.4247
+114        ag     92 0.4287
+# 2026-12-23 22:23:51 -03: Stopped because there is not enough budget left to race more than the minimum (3).
 # You may either increase the budget or set 'minNbSurvival' to a lower value.
 # Iteration: 4
 # nbIterations: 4
-# experimentsUsed: 1499
+# experimentsUsed: 1497
 # timeUsed: 0
-# remainingBudget: 1
-# currentBudget: 1
+# remainingBudget: 3
+# currentBudget: 3
 # number of elites: 3
 # nbConfigurations: 3
-# Total CPU user time: 3851.734, CPU sys time: 369.32, Wall-clock time: 2014.488
+# Total CPU user time: 25897.19, CPU sys time: 371.576, Wall-clock time: 13149.65
+# 2026-12-23 22:23:51 -03: Starting post-selection:
+# Configurations selected: 170, 162, 114.
+# Pending instances: 0, 0, 0.
+# 2026-12-23 22:23:51 -03: seed: 12345
+# Configurations: 3
+# Available experiments: 3
+# minSurvival: 1
+# Markers:
+     x No test is performed.
+     c Configurations are discarded only due to capping.
+     - The test is performed and some configurations are discarded.
+     = The test is performed but no configuration is discarded.
+     ! The test is performed and configurations could be discarded but elite configurations are preserved.
+     . Alive configurations were already evaluated on this instance and nothing is discarded.
+     : All alive configurations are elite, but some need to be evaluated on this instance.
+
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+| |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+|.|          6|          3|        170|     1223.000000|          0|00:00:00|   NA|  NA|    NA|
+|.|          3|          3|        170|     783.9500000|          0|00:00:00|+0.00|0.50|0.3333|
+|.|          8|          3|        170|     724.6333333|          0|00:00:00|+0.00|0.33|0.2222|
+|.|          2|          3|        170|     694.9750000|          0|00:00:00|+0.00|0.25|0.1667|
+|.|          1|          3|        170|     805.5800000|          0|00:00:00|+0.00|0.20|0.1333|
+|.|          7|          3|        170|     963.3166667|          0|00:00:00|+0.00|0.17|0.1111|
+|.|          5|          3|        170|     874.9714286|          0|00:00:00|+0.00|0.14|0.0952|
+|.|          4|          3|        170|     975.2250000|          0|00:00:00|+0.00|0.12|0.1589|
+|=|          9|          3|        170|     905.1888889|          3|00:00:21|+0.00|0.11|0.1421|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+Best-so-far configuration:         170    mean value:      905.1888889
+Description of the best-so-far configuration:
+    .ID. algoritmo ag_pop ag_mut .PARENT.
+170  170        ag     89 0.4397      114
+
+# 2026-12-23 22:24:13 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+    algoritmo ag_pop ag_mut
+170        ag     89 0.4397
+162        ag     92 0.4247
+114        ag     92 0.4287
+# Total CPU user time: 25930.54, CPU sys time: 372.26, Wall-clock time: 13171.16
 # Best configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
     algoritmo ag_pop ag_mut
-98         ag     97 0.3304
-200        ag     97 0.3313
-168        ag     98 0.3292
+170        ag     89 0.4397
+162        ag     92 0.4247
+114        ag     92 0.4287
 # Best configurations as commandlines (first number is the configuration ID; listed from best to worst according to the sum of ranks):
-98  --algoritmo ag --ag_pop 97 --ag_mut 0.3304
-200 --algoritmo ag --ag_pop 97 --ag_mut 0.3313
-168 --algoritmo ag --ag_pop 98 --ag_mut 0.3292
-
-
-# Testing of elite configurations: 1 
+170 --algoritmo ag --ag_pop 89 --ag_mut 0.4397
+162 --algoritmo ag --ag_pop 92 --ag_mut 0.4247
+114 --algoritmo ag --ag_pop 92 --ag_mut 0.4287

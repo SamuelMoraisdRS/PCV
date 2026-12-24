@@ -1,0 +1,1465 @@
+#------------------------------------------------------------------------------
+# irace: An implementation in R of (Elitist) Iterated Racing
+# Version: 4.5.1.d5507ea
+# Copyright (C) 2010-2025
+# Manuel Lopez-Ibanez     <manuel.lopez-ibanez@manchester.ac.uk>
+# Jeremie Dubois-Lacoste
+# Leslie Perez Caceres    <leslie.perez.caceres@ulb.ac.be>
+#
+# This is free software, and you are welcome to redistribute it under certain
+# conditions.  See the GNU General Public License for details. There is NO
+# WARRANTY; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+#
+# irace builds upon previous code from the race package:
+#     race: Racing methods for the selection of the best
+#     Copyright (C) 2003 Mauro Birattari
+#------------------------------------------------------------------------------
+# installed at: /usr/local/lib/R/site-library/irace
+# called with: --scenario /home/samuelmorais/ufrn/tcc/PCV/src/tuning/scenario_genetic.txt --exec-dir /home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag
+# 2026-12-22 18:16:39 -03: Reading parameter file '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/parameters_genetic.txt'.
+# 2026-12-22 18:16:40 -03: Initialization
+# Elitist race
+# Elitist new instances: 1
+# Elitist limit: 2
+# nbIterations: 3
+# minNbSurvival: 3
+# nbParameters: 2
+# seed: 12345
+# confidence level: 0.95
+# budget: 1500
+# mu: 5
+# deterministic: FALSE
+
+# 2026-12-22 18:16:40 -03: Iteration 1 of 3
+# experimentsUsed: 0
+# remainingBudget: 1500
+# currentBudget: 500
+# nbConfigurations: 83
+# Markers:
+     x No test is performed.
+     c Configurations are discarded only due to capping.
+     - The test is performed and some configurations are discarded.
+     = The test is performed but no configuration is discarded.
+     ! The test is performed and configurations could be discarded but elite configurations are preserved.
+     . Alive configurations were already evaluated on this instance and nothing is discarded.
+     : All alive configurations are elite, but some need to be evaluated on this instance.
+
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+| |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 1 2 528063065 6  --algoritmo ag --ag_pop 61 --ag_mut 0.3916 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 1 2 528063065 6  --algoritmo ag --ag_pop 61 --ag_mut 0.3916
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 2 2 528063065 6  --algoritmo ag --ag_pop 21 --ag_mut 0.1666 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 2 2 528063065 6  --algoritmo ag --ag_pop 21 --ag_mut 0.1666
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 3 2 528063065 6  --algoritmo ag --ag_pop 81 --ag_mut 0.0541 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 3 2 528063065 6  --algoritmo ag --ag_pop 81 --ag_mut 0.0541
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 4 2 528063065 6  --algoritmo ag --ag_pop 41 --ag_mut 0.2791 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 4 2 528063065 6  --algoritmo ag --ag_pop 41 --ag_mut 0.2791
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 5 2 528063065 6  --algoritmo ag --ag_pop 31 --ag_mut 0.4478 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 5 2 528063065 6  --algoritmo ag --ag_pop 31 --ag_mut 0.4478
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 6 2 528063065 6  --algoritmo ag --ag_pop 71 --ag_mut 0.2228 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 6 2 528063065 6  --algoritmo ag --ag_pop 71 --ag_mut 0.2228
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 7 2 528063065 6  --algoritmo ag --ag_pop 51 --ag_mut 0.1103 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 7 2 528063065 6  --algoritmo ag --ag_pop 51 --ag_mut 0.1103
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 8 2 528063065 6  --algoritmo ag --ag_pop 91 --ag_mut 0.3353 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 8 2 528063065 6  --algoritmo ag --ag_pop 91 --ag_mut 0.3353
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 9 2 528063065 6  --algoritmo ag --ag_pop 56 --ag_mut 0.4197 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 9 2 528063065 6  --algoritmo ag --ag_pop 56 --ag_mut 0.4197
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 10 2 528063065 6  --algoritmo ag --ag_pop 97 --ag_mut 0.1947 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 10 2 528063065 6  --algoritmo ag --ag_pop 97 --ag_mut 0.1947
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 11 2 528063065 6  --algoritmo ag --ag_pop 36 --ag_mut 0.0822 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 11 2 528063065 6  --algoritmo ag --ag_pop 36 --ag_mut 0.0822
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 12 2 528063065 6  --algoritmo ag --ag_pop 76 --ag_mut 0.3072 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 12 2 528063065 6  --algoritmo ag --ag_pop 76 --ag_mut 0.3072
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 13 2 528063065 6  --algoritmo ag --ag_pop 26 --ag_mut 0.3634 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 13 2 528063065 6  --algoritmo ag --ag_pop 26 --ag_mut 0.3634
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 14 2 528063065 6  --algoritmo ag --ag_pop 66 --ag_mut 0.1384 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 14 2 528063065 6  --algoritmo ag --ag_pop 66 --ag_mut 0.1384
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 15 2 528063065 6  --algoritmo ag --ag_pop 86 --ag_mut 0.4759 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 15 2 528063065 6  --algoritmo ag --ag_pop 86 --ag_mut 0.4759
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 16 2 528063065 6  --algoritmo ag --ag_pop 46 --ag_mut 0.2509 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 16 2 528063065 6  --algoritmo ag --ag_pop 46 --ag_mut 0.2509
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 17 2 528063065 6  --algoritmo ag --ag_pop 84 --ag_mut 0.2931 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 17 2 528063065 6  --algoritmo ag --ag_pop 84 --ag_mut 0.2931
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 18 2 528063065 6  --algoritmo ag --ag_pop 43 --ag_mut 0.0681 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 18 2 528063065 6  --algoritmo ag --ag_pop 43 --ag_mut 0.0681
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 19 2 528063065 6  --algoritmo ag --ag_pop 23 --ag_mut 0.4056 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 19 2 528063065 6  --algoritmo ag --ag_pop 23 --ag_mut 0.4056
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 20 2 528063065 6  --algoritmo ag --ag_pop 64 --ag_mut 0.1806 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 20 2 528063065 6  --algoritmo ag --ag_pop 64 --ag_mut 0.1806
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 21 2 528063065 6  --algoritmo ag --ag_pop 94 --ag_mut 0.1244 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 21 2 528063065 6  --algoritmo ag --ag_pop 94 --ag_mut 0.1244
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 22 2 528063065 6  --algoritmo ag --ag_pop 54 --ag_mut 0.3494 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 22 2 528063065 6  --algoritmo ag --ag_pop 54 --ag_mut 0.3494
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 23 2 528063065 6  --algoritmo ag --ag_pop 33 --ag_mut 0.2369 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 23 2 528063065 6  --algoritmo ag --ag_pop 33 --ag_mut 0.2369
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 24 2 528063065 6  --algoritmo ag --ag_pop 74 --ag_mut 0.4619 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 24 2 528063065 6  --algoritmo ag --ag_pop 74 --ag_mut 0.4619
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 25 2 528063065 6  --algoritmo ag --ag_pop 99 --ag_mut 0.4337 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 25 2 528063065 6  --algoritmo ag --ag_pop 99 --ag_mut 0.4337
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 26 2 528063065 6  --algoritmo ag --ag_pop 59 --ag_mut 0.2087 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 26 2 528063065 6  --algoritmo ag --ag_pop 59 --ag_mut 0.2087
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 27 2 528063065 6  --algoritmo ag --ag_pop 79 --ag_mut 0.0962 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 27 2 528063065 6  --algoritmo ag --ag_pop 79 --ag_mut 0.0962
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 28 2 528063065 6  --algoritmo ag --ag_pop 38 --ag_mut 0.3212 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 28 2 528063065 6  --algoritmo ag --ag_pop 38 --ag_mut 0.3212
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 29 2 528063065 6  --algoritmo ag --ag_pop 28 --ag_mut 0.1525 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 29 2 528063065 6  --algoritmo ag --ag_pop 28 --ag_mut 0.1525
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 30 2 528063065 6  --algoritmo ag --ag_pop 69 --ag_mut 0.3775 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 30 2 528063065 6  --algoritmo ag --ag_pop 69 --ag_mut 0.3775
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 31 2 528063065 6  --algoritmo ag --ag_pop 89 --ag_mut 0.265 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 31 2 528063065 6  --algoritmo ag --ag_pop 89 --ag_mut 0.265
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 32 2 528063065 6  --algoritmo ag --ag_pop 48 --ag_mut 0.49 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 32 2 528063065 6  --algoritmo ag --ag_pop 48 --ag_mut 0.49
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 33 2 528063065 6  --algoritmo ag --ag_pop 52 --ag_mut 0.4689 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 33 2 528063065 6  --algoritmo ag --ag_pop 52 --ag_mut 0.4689
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 34 2 528063065 6  --algoritmo ag --ag_pop 93 --ag_mut 0.2439 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 34 2 528063065 6  --algoritmo ag --ag_pop 93 --ag_mut 0.2439
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 35 2 528063065 6  --algoritmo ag --ag_pop 32 --ag_mut 0.1314 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 35 2 528063065 6  --algoritmo ag --ag_pop 32 --ag_mut 0.1314
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 36 2 528063065 6  --algoritmo ag --ag_pop 72 --ag_mut 0.3564 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 36 2 528063065 6  --algoritmo ag --ag_pop 72 --ag_mut 0.3564
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 37 2 528063065 6  --algoritmo ag --ag_pop 22 --ag_mut 0.3002 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 37 2 528063065 6  --algoritmo ag --ag_pop 22 --ag_mut 0.3002
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 38 2 528063065 6  --algoritmo ag --ag_pop 62 --ag_mut 0.0752 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 38 2 528063065 6  --algoritmo ag --ag_pop 62 --ag_mut 0.0752
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 39 2 528063065 6  --algoritmo ag --ag_pop 83 --ag_mut 0.4127 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 39 2 528063065 6  --algoritmo ag --ag_pop 83 --ag_mut 0.4127
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 40 2 528063065 6  --algoritmo ag --ag_pop 42 --ag_mut 0.1877 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 40 2 528063065 6  --algoritmo ag --ag_pop 42 --ag_mut 0.1877
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 41 2 528063065 6  --algoritmo ag --ag_pop 37 --ag_mut 0.4408 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 41 2 528063065 6  --algoritmo ag --ag_pop 37 --ag_mut 0.4408
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 42 2 528063065 6  --algoritmo ag --ag_pop 78 --ag_mut 0.2158 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 42 2 528063065 6  --algoritmo ag --ag_pop 78 --ag_mut 0.2158
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 43 2 528063065 6  --algoritmo ag --ag_pop 57 --ag_mut 0.1033 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 43 2 528063065 6  --algoritmo ag --ag_pop 57 --ag_mut 0.1033
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 44 2 528063065 6  --algoritmo ag --ag_pop 98 --ag_mut 0.3283 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 44 2 528063065 6  --algoritmo ag --ag_pop 98 --ag_mut 0.3283
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 45 2 528063065 6  --algoritmo ag --ag_pop 88 --ag_mut 0.1595 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 45 2 528063065 6  --algoritmo ag --ag_pop 88 --ag_mut 0.1595
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 46 2 528063065 6  --algoritmo ag --ag_pop 47 --ag_mut 0.3845 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 46 2 528063065 6  --algoritmo ag --ag_pop 47 --ag_mut 0.3845
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 47 2 528063065 6  --algoritmo ag --ag_pop 27 --ag_mut 0.272 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 47 2 528063065 6  --algoritmo ag --ag_pop 27 --ag_mut 0.272
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 48 2 528063065 6  --algoritmo ag --ag_pop 67 --ag_mut 0.497 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 48 2 528063065 6  --algoritmo ag --ag_pop 67 --ag_mut 0.497
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 49 2 528063065 6  --algoritmo ag --ag_pop 55 --ag_mut 0.2298 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 49 2 528063065 6  --algoritmo ag --ag_pop 55 --ag_mut 0.2298
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 50 2 528063065 6  --algoritmo ag --ag_pop 95 --ag_mut 0.4548 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 50 2 528063065 6  --algoritmo ag --ag_pop 95 --ag_mut 0.4548
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 51 2 528063065 6  --algoritmo ag --ag_pop 75 --ag_mut 0.1173 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 51 2 528063065 6  --algoritmo ag --ag_pop 75 --ag_mut 0.1173
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 52 2 528063065 6  --algoritmo ag --ag_pop 35 --ag_mut 0.3423 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 52 2 528063065 6  --algoritmo ag --ag_pop 35 --ag_mut 0.3423
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 53 2 528063065 6  --algoritmo ag --ag_pop 45 --ag_mut 0.3986 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 53 2 528063065 6  --algoritmo ag --ag_pop 45 --ag_mut 0.3986
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 54 2 528063065 6  --algoritmo ag --ag_pop 85 --ag_mut 0.1736 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 54 2 528063065 6  --algoritmo ag --ag_pop 85 --ag_mut 0.1736
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 55 2 528063065 6  --algoritmo ag --ag_pop 65 --ag_mut 0.2861 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 55 2 528063065 6  --algoritmo ag --ag_pop 65 --ag_mut 0.2861
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 56 2 528063065 6  --algoritmo ag --ag_pop 24 --ag_mut 0.0611 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 56 2 528063065 6  --algoritmo ag --ag_pop 24 --ag_mut 0.0611
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 57 2 528063065 6  --algoritmo ag --ag_pop 40 --ag_mut 0.2017 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 57 2 528063065 6  --algoritmo ag --ag_pop 40 --ag_mut 0.2017
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 58 2 528063065 6  --algoritmo ag --ag_pop 80 --ag_mut 0.4267 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 58 2 528063065 6  --algoritmo ag --ag_pop 80 --ag_mut 0.4267
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 59 2 528063065 6  --algoritmo ag --ag_pop 60 --ag_mut 0.3142 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 59 2 528063065 6  --algoritmo ag --ag_pop 60 --ag_mut 0.3142
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 60 2 528063065 6  --algoritmo ag --ag_pop 100 --ag_mut 0.0892 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 60 2 528063065 6  --algoritmo ag --ag_pop 100 --ag_mut 0.0892
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 61 2 528063065 6  --algoritmo ag --ag_pop 70 --ag_mut 0.258 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 61 2 528063065 6  --algoritmo ag --ag_pop 70 --ag_mut 0.258
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 62 2 528063065 6  --algoritmo ag --ag_pop 29 --ag_mut 0.483 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 62 2 528063065 6  --algoritmo ag --ag_pop 29 --ag_mut 0.483
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 63 2 528063065 6  --algoritmo ag --ag_pop 90 --ag_mut 0.3705 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 63 2 528063065 6  --algoritmo ag --ag_pop 90 --ag_mut 0.3705
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 64 2 528063065 6  --algoritmo ag --ag_pop 50 --ag_mut 0.1455 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 64 2 528063065 6  --algoritmo ag --ag_pop 50 --ag_mut 0.1455
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 65 2 528063065 6  --algoritmo ag --ag_pop 40 --ag_mut 0.1209 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 65 2 528063065 6  --algoritmo ag --ag_pop 40 --ag_mut 0.1209
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 66 2 528063065 6  --algoritmo ag --ag_pop 81 --ag_mut 0.3459 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 66 2 528063065 6  --algoritmo ag --ag_pop 81 --ag_mut 0.3459
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 67 2 528063065 6  --algoritmo ag --ag_pop 20 --ag_mut 0.4584 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 67 2 528063065 6  --algoritmo ag --ag_pop 20 --ag_mut 0.4584
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 68 2 528063065 6  --algoritmo ag --ag_pop 60 --ag_mut 0.2334 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 68 2 528063065 6  --algoritmo ag --ag_pop 60 --ag_mut 0.2334
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 69 2 528063065 6  --algoritmo ag --ag_pop 91 --ag_mut 0.0646 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 69 2 528063065 6  --algoritmo ag --ag_pop 91 --ag_mut 0.0646
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 70 2 528063065 6  --algoritmo ag --ag_pop 50 --ag_mut 0.2896 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 70 2 528063065 6  --algoritmo ag --ag_pop 50 --ag_mut 0.2896
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 71 2 528063065 6  --algoritmo ag --ag_pop 71 --ag_mut 0.4021 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 71 2 528063065 6  --algoritmo ag --ag_pop 71 --ag_mut 0.4021
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 72 2 528063065 6  --algoritmo ag --ag_pop 30 --ag_mut 0.1771 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 72 2 528063065 6  --algoritmo ag --ag_pop 30 --ag_mut 0.1771
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 73 2 528063065 6  --algoritmo ag --ag_pop 55 --ag_mut 0.2615 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 73 2 528063065 6  --algoritmo ag --ag_pop 55 --ag_mut 0.2615
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 74 2 528063065 6  --algoritmo ag --ag_pop 96 --ag_mut 0.4865 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 74 2 528063065 6  --algoritmo ag --ag_pop 96 --ag_mut 0.4865
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 75 2 528063065 6  --algoritmo ag --ag_pop 76 --ag_mut 0.149 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 75 2 528063065 6  --algoritmo ag --ag_pop 76 --ag_mut 0.149
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 76 2 528063065 6  --algoritmo ag --ag_pop 35 --ag_mut 0.374 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 76 2 528063065 6  --algoritmo ag --ag_pop 35 --ag_mut 0.374
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 77 2 528063065 6  --algoritmo ag --ag_pop 66 --ag_mut 0.3177 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 77 2 528063065 6  --algoritmo ag --ag_pop 66 --ag_mut 0.3177
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 78 2 528063065 6  --algoritmo ag --ag_pop 25 --ag_mut 0.0927 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 78 2 528063065 6  --algoritmo ag --ag_pop 25 --ag_mut 0.0927
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 79 2 528063065 6  --algoritmo ag --ag_pop 86 --ag_mut 0.2052 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 79 2 528063065 6  --algoritmo ag --ag_pop 86 --ag_mut 0.2052
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 80 2 528063065 6  --algoritmo ag --ag_pop 45 --ag_mut 0.4302 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 80 2 528063065 6  --algoritmo ag --ag_pop 45 --ag_mut 0.4302
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 81 2 528063065 6  --algoritmo ag --ag_pop 58 --ag_mut 0.4724 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 81 2 528063065 6  --algoritmo ag --ag_pop 58 --ag_mut 0.4724
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 82 2 528063065 6  --algoritmo ag --ag_pop 98 --ag_mut 0.2474 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 82 2 528063065 6  --algoritmo ag --ag_pop 98 --ag_mut 0.2474
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+ Error : == irace == running command ''/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner' 83 2 528063065 6  --algoritmo ag --ag_pop 78 --ag_mut 0.3599 2>&1' had status 1
+== irace == The call to targetRunner was:
+/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner 83 2 528063065 6  --algoritmo ag --ag_pop 78 --ag_mut 0.3599
+== irace == The output was:
+Traceback (most recent call last):
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/tuning/target-runner", line 18, in <module>
+    from src.config import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/__init__.py", line 27, in <module>
+    from src.wrappers import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/wrappers.py", line 22, in <module>
+    from src.metaheuristics.genetic import (
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/__init__.py", line 28, in <module>
+    from src.metaheuristics.grasp_gvns import grasp_gvns
+  File "/home/samuelmorais/ufrn/tcc/PCV/src/metaheuristics/grasp_gvns.py", line 115
+    return melhor_caminho, melhor_custo
+IndentationError: expected an indented block after 'if' statement on line 108
+== irace == This is not a bug in irace, but means that something failed when running the command(s) above or they were terminated before completion. Try to run the command(s) above from the execution directory '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/output/ag' to investigate the issue. See also Appendix B (targetRunner troubleshooting checklist) of the User Guide (https://cran.r-project.org/package=irace/vignettes/irace-package.pdf).
+Error: == irace == A child process triggered a fatal error
+In addition: Warning message:
+In parallel::mclapply(experiments, exec_target_runner, mc.preschedule = !scenario$loadBalancing,  :
+  83 function calls resulted in an error
+Execution halted

@@ -48,21 +48,21 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--n_avaliacoes", type=int, default=MAX_AVALIACOES)
 
     # GVNS / GRASP-GVNS / GRASP
-    parser.add_argument("--k_max", type=int, default=GVNS_K_MAX)
-    parser.add_argument("--max_iter", type=int, default=GVNS_MAX_ITER_SEM_MELHORIA)
-    parser.add_argument("--alpha", type=float, default=GRASP_ALPHA_CLASSIC)
-    parser.add_argument("--alpha_mean", type=float, default=0.5)
+    parser.add_argument("--k_max", type=int, default=None)
+    parser.add_argument("--max_iter", type=int, default=None)
+    parser.add_argument("--alpha", type=float, default=None)
+    parser.add_argument("--alpha_mean", type=float, default=None)
 
     # Algoritmo Genético (AG)
-    parser.add_argument("--ag_pop", type=int, default=GA_POP_SIZE)
-    parser.add_argument("--ag_mut", type=float, default=GA_TAXA_MUTACAO)
-    parser.add_argument("--ag_geracoes", type=int, default=GA_NUM_GERACOES)
+    parser.add_argument("--ag_pop", type=int, default=None)
+    parser.add_argument("--ag_mut", type=float, default=None)
+    parser.add_argument("--ag_geracoes", type=int, default=None)
 
     # Algoritmo Memético (AM)
-    parser.add_argument("--am_pop", type=int, default=MEMETIC_POP_SIZE)
-    parser.add_argument("--am_mut", type=float, default=MEMETIC_TAXA_MUTACAO)
-    parser.add_argument("--am_geracoes", type=int, default=MEMETIC_NUM_GERACOES)
-    parser.add_argument("--am_prob_bl", type=float, default=MEMETIC_PROB_BUSCA_LOCAL)
+    parser.add_argument("--am_pop", type=int, default=None)
+    parser.add_argument("--am_mut", type=float, default=None)
+    parser.add_argument("--am_geracoes", type=int, default=None)
+    parser.add_argument("--am_prob_bl", type=float, default=None)
 
     return parser
 
@@ -172,7 +172,10 @@ def main() -> None:
     try:
         instance_num = int(instance_arg)
     except ValueError as exc:
-        print(f"Instância inválida '{instance_arg}': esperado ID inteiro.", file=sys.stderr)
+        print(
+            f"Instância inválida '{instance_arg}': esperado ID inteiro.",
+            file=sys.stderr,
+        )
         raise SystemExit(1) from exc
 
     if instance_num not in INSTANCIAS_SELECIONADAS:
@@ -190,7 +193,10 @@ def main() -> None:
 
     _, _, mapeamento_problemas = get_problem_instances(DEFAULT_EXCEL_PATH)
     if instance_num not in mapeamento_problemas:
-        print(f"Instância {instance_num} não encontrada em {DEFAULT_EXCEL_PATH}.", file=sys.stderr)
+        print(
+            f"Instância {instance_num} não encontrada em {DEFAULT_EXCEL_PATH}.",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     grafo_df = mapeamento_problemas[instance_num]
