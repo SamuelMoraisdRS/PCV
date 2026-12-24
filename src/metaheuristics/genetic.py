@@ -3,15 +3,16 @@ Genetic Algorithm (GA / Algoritmo Genético) for the Traveling Salesperson Probl
 Includes population initialization, selection, crossover, mutation, and renewal operators.
 """
 
-from typing import Callable, List, Tuple
+import math
 import os
 import random
 import time
+from typing import Callable, List, Tuple
+
 import numpy as np
 import pandas as pd
 
 from src.config import GA_POP_SIZE, MAX_AVALIACOES
-from src.constructive import insercao_mais_barata, vizinho_mais_proximo
 from src.cost import (
     AvaliadorCusto,
     LimiteAvaliacoesExcedido,
@@ -39,76 +40,65 @@ def criar_populacao(
     grafo: pd.DataFrame,
     tamanho: int = GA_POP_SIZE,
     vertice_inicial: int = 1,
-    n_grasp: int = 28,
+    proporcao_gulosas: float = 0.2,
     avaliador: AvaliadorCusto | None = None,
     verbose: bool = True,
 ) -> List[Tuple[List[int], float]]:
     """
-    Cria a população inicial estratificada sem duplicatas:
-    - 2 soluções das heurísticas construtivas (VMP e IMB)
-    - n_grasp (padrão 28) soluções geradas com _construir_solucao_grasp
-    - restante preenchido com soluções aleatórias
+    Cria a população inicial sem duplicatas combinando:
+    - `proporcao_gulosas` (padrão 20%) via construção gulosa aleatorizada do GRASP
+    - O restante (padrão 80%) via soluções aleatórias
 
     Quando `avaliador` é fornecido, todas as avaliações são contabilizadas
     no orçamento de avaliações.
     """
-    grafo_np = grafo.to_numpy()
-    d = avaliador.d if avaliador is not None else preparar_matriz_custo(grafo_np)
+    if not 0.0 <= proporcao_gulosas <= 1.0:
+        raise ValueError(
+            f"proporcao_gulosas deve estar em [0, 1]; recebido {proporcao_gulosas}"
+        )
 
-    def _avaliar(rota: List[int]) -> float:
-        if avaliador is not None:
-            return float(avaliador.calcular_custo(rota))
-        return float(calcular_custo(rota, d))
+    grafo_np = grafo.to_numpy()
+    n_cidades = len(grafo_np)
+    max_unicas = math.factorial(max(0, n_cidades - 1)) if n_cidades <= 10 else tamanho
+    tamanho_efetivo = min(tamanho, max_unicas)
+    d = avaliador.d if avaliador is not None else preparar_matriz_custo(grafo_np)
 
     cromossomos: List[Tuple[List[int], float]] = []
     vistos: set[Tuple[int, ...]] = set()
 
-    def _adicionar(rota: List[int], custo: float) -> bool:
+    def _registrar(rota: List[int]) -> None:
         chave = tuple(rota)
-        if chave in vistos or len(cromossomos) >= tamanho:
-            return False
+        if chave in vistos or len(cromossomos) >= tamanho_efetivo:
+            return
+        custo = (
+            float(avaliador.calcular_custo(rota))
+            if avaliador is not None
+            else float(calcular_custo(rota, d))
+        )
         vistos.add(chave)
-        cromossomos.append((list(rota), float(custo)))
-        return True
+        cromossomos.append((list(rota), custo))
 
     try:
-        # Estrato 1: 2 soluções das heurísticas construtivas (VMP e IMB)
-        rota_vmp, _ = vizinho_mais_proximo(grafo, vertice_inicial)
-        custo_vmp = _avaliar(rota_vmp)
-        _adicionar(rota_vmp, custo_vmp)
-
-        rota_imb, _ = insercao_mais_barata(grafo, vertice_inicial)
-        custo_imb = _avaliar(rota_imb)
-        _adicionar(rota_imb, custo_imb)
-
-        # Estrato 2: 28 soluções geradas com _construir_solucao_grasp (sem duplicatas)
-        alvo_grasp = min(tamanho, len(cromossomos) + n_grasp)
+        # Parcela gulosa aleatorizada (GRASP)
+        qtd_gulosas = round(proporcao_gulosas * tamanho_efetivo)
         tentativas = 0
-        max_tentativas = max(200, n_grasp * 20)
-        while len(cromossomos) < alvo_grasp and tentativas < max_tentativas:
+        max_tentativas = max(200, qtd_gulosas * 20)
+        while len(cromossomos) < qtd_gulosas and tentativas < max_tentativas:
             if avaliador is not None and avaliador.esgotado:
                 break
-            # Relaxa alpha gradualmente se houver muitas colisões em instâncias pequenas
             progresso = tentativas / max_tentativas
             alpha = random.uniform(0.1, min(1.0, 0.4 + 0.6 * progresso))
             rota_grasp, _ = _construir_solucao_grasp(
                 grafo_np, LRCAlpha(alpha), vertice_inicial=vertice_inicial
             )
             tentativas += 1
-            if tuple(rota_grasp) in vistos:
-                continue
-            custo_grasp = _avaliar(rota_grasp)
-            _adicionar(rota_grasp, custo_grasp)
+            _registrar(rota_grasp)
 
-        # Estrato 3: restante preenchido com soluções aleatorizadas (sem duplicatas)
-        while len(cromossomos) < tamanho:
+        # Parcela aleatória restante
+        while len(cromossomos) < tamanho_efetivo:
             if avaliador is not None and avaliador.esgotado:
                 break
-            nova_sol = solucao_aleatoria(grafo, vertice_inicial)
-            if tuple(nova_sol) in vistos:
-                continue
-            custo_nova = _avaliar(nova_sol)
-            _adicionar(nova_sol, custo_nova)
+            _registrar(solucao_aleatoria(grafo, vertice_inicial))
     except LimiteAvaliacoesExcedido:
         pass
 
@@ -116,7 +106,7 @@ def criar_populacao(
 
     if verbose and populacao_ordenada:
         print(
-            f"População estratificada criada. "
+            f"População criada. "
             f"Tamanho final (sem duplicatas): {len(populacao_ordenada)} | "
             f"Melhor custo: {populacao_ordenada[0][1]:.2f}"
         )
@@ -501,12 +491,12 @@ def algoritmo_genetico(
     n_avaliacoes: int = MAX_AVALIACOES,
     tamanho_populacao: int = GA_POP_SIZE,
     vertice_inicial: int = 1,
-    n_grasp: int = 28,
+    proporcao_gulosas: float = 0.2,
     verbose: bool = False,
 ) -> List[Tuple[List[int], float]]:
     """
     Fluxo completo do Algoritmo Genético (GA).
-    Se `populacao_inicial` for None, gera a população estratificada dentro do
+    Se `populacao_inicial` for None, gera a população inicial dentro do
     orçamento de `n_avaliacoes` e do tempo de execução do algoritmo.
     Para ao atingir n_avaliacoes ou numero_geracoes (quando especificado).
     """
@@ -517,7 +507,7 @@ def algoritmo_genetico(
             grafo,
             tamanho=tamanho_populacao,
             vertice_inicial=vertice_inicial,
-            n_grasp=n_grasp,
+            proporcao_gulosas=proporcao_gulosas,
             avaliador=avaliador,
             verbose=verbose,
         )
@@ -526,6 +516,8 @@ def algoritmo_genetico(
     arg_cruz = avaliador.d if cruzamento_fn is cruzamento else grafo_np
     arg_mut = avaliador.d if mutacao in (mutacao_inversao, mutacao_swap) else grafo_np
 
+    # print(f"Tamanho da populacao: {len(populacao_atual)}")
+    # print(f"taxa mutacao: {taxa_mutacao}")
     geracao = 0
     while not avaliador.esgotado:
         if numero_geracoes is not None and geracao >= numero_geracoes:

@@ -38,12 +38,12 @@ def algoritmo_memetico(
     n_avaliacoes: int = MAX_AVALIACOES,
     tamanho_populacao: int = MEMETIC_POP_SIZE,
     vertice_inicial: int = 1,
-    n_grasp: int = 28,
+    proporcao_gulosas: float = 0.2,
     verbose: bool = True,
 ) -> tuple[list[tuple[list[int], float]], list[tuple[list[int], float]], list[float]]:
     """
     Algoritmo Memético+VND:
-    Se `populacao_inicial` for None, gera a população estratificada dentro do
+    Se `populacao_inicial` for None, gera a população inicial dentro do
     orçamento de `n_avaliacoes` e do tempo de execução do algoritmo.
     A cada geração, aplica seleção, crossover, mutação e, com probabilidade
     probabilidade_busca_local, aplica busca local Pipe-VND aos descendentes.
@@ -61,7 +61,7 @@ def algoritmo_memetico(
             grafo,
             tamanho=tamanho_populacao,
             vertice_inicial=vertice_inicial,
-            n_grasp=n_grasp,
+            proporcao_gulosas=proporcao_gulosas,
             avaliador=avaliador,
             verbose=verbose,
         )
@@ -72,12 +72,15 @@ def algoritmo_memetico(
     tempos = []
 
     n_genitores = len(populacao_atual) // 2
-    if verbose:
-        print(f"Numero de genitores: {n_genitores}")
+    # if verbose:
+    #    print(f"Numero de genitores: {n_genitores}")
 
     arg_cruz = avaliador.d if cruzamento_fn is cruzamento else grafo_np
     arg_mut = avaliador.d if mutacao in (mutacao_inversao, mutacao_swap) else grafo_np
 
+    # print(f"Tamanho populacao {len(populacao_atual)}")
+    # print(f"Taxa mutacao {taxa_mutacao}")
+    # print(f"Prob bl {probabilidade_busca_local}")
     geracao = 0
     while not avaliador.esgotado:
         if numero_geracoes is not None and geracao >= numero_geracoes:
