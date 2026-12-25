@@ -150,7 +150,6 @@ def main():
     if args.exp in ["all", "gvns"]:
         print("\n>>> [4/6] Executando GVNS...")
         df_gvns = executar_experimento_gvns(
-            df_placar_hc_bl=df_placar_bl,
             seeds=seeds,
             alvos_ids=alvos_ids,
             excel_path=excel_path,
@@ -195,7 +194,11 @@ def main():
     if args.exp in ["all", "grasp_gvns"]:
         print("\n>>> [5/6] Executando GRASP + GVNS...")
         df_grasp_gvns = executar_experimento_grasp_gvns(
-            seeds=seeds, alvos_ids=alvos_ids, excel_path=excel_path, output_dir=out_dir
+            seeds=seeds,
+            alvos_ids=alvos_ids,
+            excel_path=excel_path,
+            output_dir=out_dir,
+            verbose=True,
         )
 
     if args.exp in ["all", "consolidado"]:
@@ -317,9 +320,7 @@ def _gerar_consolidado_compacto(
     freq_grasp_gvns: dict[str, int] = {}
     if df_grasp_gvns is not None and "GRASP+GVNS Freq. Melhor" in df_grasp_gvns.columns:
         col_inst = (
-            "Instância"
-            if "Instância" in df_grasp_gvns.columns
-            else "Nome_Instancia"
+            "Instância" if "Instância" in df_grasp_gvns.columns else "Nome_Instancia"
         )
         for _, row in df_grasp_gvns.iterrows():
             raw_inst = str(row[col_inst])
