@@ -1,0 +1,10 @@
+parameterFile = "./parameters_gvns.txt"
+targetRunner = "./target-runner"
+trainInstancesDir = ""
+trainInstancesFile = "./instances-list.txt"
+
+maxExperiments = 2000
+#digits = 4
+deterministic = 0
+parallel = 2
+seed = 12345
