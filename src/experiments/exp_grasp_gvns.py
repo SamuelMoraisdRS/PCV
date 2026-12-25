@@ -20,7 +20,8 @@ from src.config import (
     DEFAULT_RESULTS_DIR,
     GRASP_GVNS_ALPHA,
     GRASP_GVNS_K_MAX,
-    GVNS_MAX_ITER_SEM_MELHORIA,
+    GRASP_GVNS_MAX_ITER_SEM_MELHORIA,
+    GRASP_GVNS_N_REINICIOS,
     MAX_AVALIACOES,
     SEEDS,
 )
@@ -33,7 +34,8 @@ def executar_experimento_grasp_gvns(
     alvos_ids: List[int] | None = None,
     alpha: float = GRASP_GVNS_ALPHA,
     k_max: int = GRASP_GVNS_K_MAX,
-    max_iter: int | None = None,
+    n_reinicios: int = GRASP_GVNS_N_REINICIOS,
+    max_iter: int | None = GRASP_GVNS_MAX_ITER_SEM_MELHORIA,
     n_avaliacoes: int = MAX_AVALIACOES,
     excel_path: str | Path | None = None,
     output_dir: str | Path | None = None,
@@ -61,7 +63,6 @@ def executar_experimento_grasp_gvns(
 
     for id_problema in sorted(mapeamento_problemas.keys()):
         if alvos_ids is not None and id_problema not in alvos_ids:
-            print("Acionou o continue")
             continue
 
         grafo_atual = mapeamento_problemas[id_problema]
@@ -89,9 +90,10 @@ def executar_experimento_grasp_gvns(
                 seed=seed,
                 alpha=alpha,
                 k_max=k_max,
+                n_reinicios=n_reinicios,
                 max_iter_sem_melhoria=max_iter,
                 n_avaliacoes=n_avaliacoes,
-                verbose=False,
+                verbose=verbose,
             )
             tempo_exec = time.perf_counter() - t0
 
@@ -160,8 +162,20 @@ if __name__ == "__main__":
     parser.add_argument(
         "--alpha",
         type=float,
-        default=GRASP_ALPHA_CLASSIC,
-        help=f"Parâmetro alpha da LRC do GRASP (padrão: {GRASP_ALPHA_CLASSIC})",
+        default=GRASP_GVNS_ALPHA,
+        help=f"Parâmetro alpha da LRC do GRASP (padrão: {GRASP_GVNS_ALPHA})",
+    )
+    parser.add_argument(
+        "--n-reinicios",
+        type=int,
+        default=GRASP_GVNS_N_REINICIOS,
+        help=f"Número de reinícios do multi-start (padrão: {GRASP_GVNS_N_REINICIOS})",
+    )
+    parser.add_argument(
+        "--max-iter",
+        type=int,
+        default=GRASP_GVNS_MAX_ITER_SEM_MELHORIA,
+        help=f"Limite de iterações sem melhoria do GVNS por restart (padrão: {GRASP_GVNS_MAX_ITER_SEM_MELHORIA})",
     )
     parser.add_argument(
         "--quick",
@@ -173,7 +187,13 @@ if __name__ == "__main__":
     alvos = [11, 12] if args.quick else args.instances
     s = [1000, 1001] if args.quick else args.seeds
 
-    df_res = executar_experimento_grasp_gvns(alvos_ids=alvos, seeds=s, alpha=args.alpha)
+    df_res = executar_experimento_grasp_gvns(
+        alvos_ids=alvos,
+        seeds=s,
+        alpha=args.alpha,
+        n_reinicios=args.n_reinicios,
+        max_iter=args.max_iter,
+    )
     print("\n--- Resultados Experimentais GRASP+GVNS ---")
     print(
         df_res[

@@ -1,11 +1,11 @@
 """
 Experimento: General Variable Neighborhood Search (GVNS).
-Correspondente às Células 36-37 do notebook PCV.ipynb.
+Constrói uma solução inicial gulosa aleatorizada (LRCAlpha) e refina com GVNS
+até atingir o orçamento global de 1.000.000 de avaliações.
 """
 
 from typing import Dict, List
 from pathlib import Path
-import ast
 import argparse
 import sys
 import time
@@ -16,17 +16,21 @@ import pandas as pd
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
-from src.config import DEFAULT_RESULTS_DIR, SEEDS, GVNS_K_MAX, MAX_AVALIACOES
+from src.config import (
+    DEFAULT_RESULTS_DIR,
+    GVNS_ALPHA,
+    GVNS_K_MAX,
+    MAX_AVALIACOES,
+    SEEDS,
+)
 from src.data_loader import get_problem_instances
-from src.local_search import swap, shift, inversao, busca_local_pipe_vnd
-from src.metaheuristics.gvns import gvns, swap_random, shift_random, inversao_random
-from src.experiments.exp_hc_bl import executar_experimento_hc_bl
+from src.metaheuristics.gvns import gvns
 
 
 def executar_experimento_gvns(
-    df_placar_hc_bl: pd.DataFrame | None = None,
     seeds: List[int] | None = None,
     alvos_ids: List[int] | None = None,
+    alpha: float = GVNS_ALPHA,
     k_max: int = GVNS_K_MAX,
     max_iter_sem_melhoria: int | None = None,
     n_avaliacoes: int = MAX_AVALIACOES,
@@ -36,12 +40,12 @@ def executar_experimento_gvns(
     verbose: bool = True,
 ) -> pd.DataFrame:
     """
-    Aplica o algoritmo GVNS a partir das melhores soluções do pipeline HC + BLs.
+    Aplica o algoritmo GVNS (com inicialização gulosa aleatorizada) para as instâncias selecionadas.
 
     Parâmetros:
-    - df_placar_hc_bl: DataFrame gerado por exp_hc_bl. Se None, tenta carregar o último CSV ou calcula.
     - seeds: lista de sementes aleatórias (padrão: 20 sementes de 1000 a 1019).
     - alvos_ids: lista de IDs (1 a 12) a serem executados. Se None, executa todos os 12.
+    - alpha: parâmetro alpha da LRC para construção da solução inicial.
     """
     out_dir = Path(output_dir or DEFAULT_RESULTS_DIR)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -49,50 +53,20 @@ def executar_experimento_gvns(
     if seeds is None:
         seeds = list(SEEDS)
 
-    # Obter instâncias e mapeamento
-    _, _, mapeamento_problemas = get_problem_instances(excel_path)
-
-    # Obter placar HC+BL se não fornecido
-    if df_placar_hc_bl is None:
-        latest_csv = out_dir / "resultados_construtivos_BLs_latest.csv"
-        if latest_csv.exists():
-            df_placar_hc_bl = pd.read_csv(latest_csv)
-            # Converter coluna Melhor Rota de string para lista se necessário
-            if isinstance(df_placar_hc_bl["Melhor Rota"].iloc[0], str):
-                df_placar_hc_bl["Melhor Rota"] = df_placar_hc_bl["Melhor Rota"].apply(
-                    ast.literal_eval
-                )
-        else:
-            _, df_placar_hc_bl, _ = executar_experimento_hc_bl(
-                excel_path=excel_path,
-                output_dir=out_dir,
-                salvar_csv=True,
-                verbose=verbose,
-            )
-
-    buscas_locais_perturbacao = [swap_random, shift_random, inversao_random]
-    heuristicas_busca_local = [swap, shift, inversao]
+    instancias_problema, _, mapeamento_problemas = get_problem_instances(excel_path)
+    nome_por_id = {
+        (item[2] + 1): item[0] for item in instancias_problema if len(item) >= 3
+    }
 
     resultados_gvns: Dict[int, Dict] = {}
 
-    for _, row in df_placar_hc_bl.iterrows():
-        id_problema = int(row["ID"])
+    for id_problema in sorted(mapeamento_problemas.keys()):
         if alvos_ids is not None and id_problema not in alvos_ids:
             continue
 
-        nome_instancia = row["Problema"]
-        rota_inicial = row["Melhor Rota"]
-        if isinstance(rota_inicial, str):
-            rota_inicial = ast.literal_eval(rota_inicial)
-        custo_inicial = float(row["Melhor Custo Final"])
-
-        grafo_atual = mapeamento_problemas.get(id_problema)
-        if grafo_atual is None:
-            if verbose:
-                print(f"Aviso: ID {id_problema} não encontrado no mapeamento.")
-            continue
-
+        grafo_atual = mapeamento_problemas[id_problema]
         grafo_np = grafo_atual.to_numpy()
+        nome_instancia = nome_por_id.get(id_problema, f"problema_{id_problema}")
 
         resultados_gvns[id_problema] = {
             "Nome": nome_instancia,
@@ -104,23 +78,19 @@ def executar_experimento_gvns(
 
         if verbose:
             print(
-                f"\nExecutando GVNS para o Problema ID {id_problema} ({nome_instancia}) com {len(seeds)} seeds..."
+                f"\nExecutando GVNS (alpha={alpha}) para o Problema ID {id_problema} ({nome_instancia}) com {len(seeds)} seeds..."
             )
 
         for seed in seeds:
             t0 = time.perf_counter()
             rota_gvns, custo_gvns = gvns(
-                solucao_inicial=rota_inicial,
-                custo_inicial=custo_inicial,
-                buscas_locais_perturbacao=buscas_locais_perturbacao,
-                vnd=busca_local_pipe_vnd,
-                heuristicas_busca_local=heuristicas_busca_local,
                 grafo_np=grafo_np,
                 seed=seed,
+                alpha=alpha,
                 k_max=k_max,
                 max_iter_sem_melhoria=max_iter_sem_melhoria,
                 n_avaliacoes=n_avaliacoes,
-                verbose=verbose,
+                verbose=False,
             )
             tempo_exec = time.perf_counter() - t0
 

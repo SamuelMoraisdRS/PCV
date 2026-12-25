@@ -7,15 +7,14 @@ from typing import Callable, List, Tuple
 import random
 import numpy as np
 
-from src.config import MAX_AVALIACOES
+from src.config import GVNS_ALPHA, GVNS_K_MAX, MAX_AVALIACOES
 from src.cost import (
     AvaliadorCusto,
     LimiteAvaliacoesExcedido,
     MatrizCusto,
-    calcular_custo,
-    preparar_matriz_custo,
 )
-from src.local_search import busca_local_basic_vnd
+from src.local_search import busca_local_pipe_vnd, inversao, shift, swap
+from src.metaheuristics.grasp import LRCAlpha, _construir_solucao_grasp
 
 
 # ==============================================================================
@@ -83,35 +82,60 @@ def intensified_shaking(
 
 
 def gvns(
-    solucao_inicial: List[int],
-    custo_inicial: float,
-    buscas_locais_perturbacao: List[Callable[[List[int]], List[int]]],
-    heuristicas_busca_local: List[Callable],
-    vnd,
     grafo_np: MatrizCusto,
     seed: int | None = None,
-    k_max: int = 3,
+    alpha: float = GVNS_ALPHA,
+    vertice_inicial: int = 1,
+    k_max: int = GVNS_K_MAX,
     max_iter_sem_melhoria: int | None = None,
     n_avaliacoes: int = MAX_AVALIACOES,
+    buscas_locais_perturbacao: List[Callable[[List[int]], List[int]]] | None = None,
+    heuristicas_busca_local: List[Callable] | None = None,
+    vnd: Callable = busca_local_pipe_vnd,
+    solucao_inicial: List[int] | None = None,
+    custo_inicial: float | None = None,
     avaliador: AvaliadorCusto | None = None,
-    verbose: bool = True,
+    verbose: bool = False,
 ) -> Tuple[List[int], float]:
     """
     General Variable Neighborhood Search (GVNS).
-    Combina perturbação aleatória (shaking) com busca local via VND.
-    Para ao atingir n_avaliacoes ou max_iter_sem_melhoria (quando especificado).
-    Recebe VND como parametro. Quando `avaliador` é fornecido, respeita o
-    orçamento de avaliações compartilhado.
+
+    Quando `solucao_inicial` não é fornecida, constrói uma solução inicial via
+    método guloso aleatorizado (LRCAlpha com `alpha`) e a refina com shaking + VND.
+    Para ao atingir `n_avaliacoes` ou `max_iter_sem_melhoria` (quando especificado).
+    Quando `avaliador` é fornecido, respeita o orçamento de avaliações compartilhado.
     """
     if seed is not None:
         random.seed(seed)
         np.random.seed(seed)
 
-    melhor_caminho = list(solucao_inicial)
-    melhor_custo = custo_inicial
+    if buscas_locais_perturbacao is None:
+        buscas_locais_perturbacao = [swap_random, shift_random, inversao_random]
+    if heuristicas_busca_local is None:
+        heuristicas_busca_local = [swap, shift, inversao]
+
     if avaliador is None:
         avaliador = AvaliadorCusto(grafo_np, max_avaliacoes=n_avaliacoes)
-    grafo_d = avaliador.d if avaliador is not None else preparar_matriz_custo(grafo_np)
+
+    if solucao_inicial is None:
+        if not 0.0 <= alpha <= 1.0:
+            raise ValueError(f"alpha deve estar em [0, 1]; recebido {alpha}")
+        grafo_arr = np.asarray(avaliador.d)
+        lrc = LRCAlpha(alpha=alpha)
+        solucao_inicial, _ = _construir_solucao_grasp(
+            grafo_arr,
+            lrc,
+            vertice_inicial=vertice_inicial,
+        )
+
+    if custo_inicial is None:
+        try:
+            custo_inicial = avaliador.calcular_custo(solucao_inicial)
+        except LimiteAvaliacoesExcedido:
+            return list(solucao_inicial), float("inf")
+
+    melhor_caminho = list(solucao_inicial)
+    melhor_custo = custo_inicial
 
     iter_idx = 0
     iter_sem_melhoria = 0
@@ -120,7 +144,8 @@ def gvns(
             max_iter_sem_melhoria is not None
             and iter_sem_melhoria >= max_iter_sem_melhoria
         ):
-            print("Break da melhoria")
+            if verbose:
+                print("Break da melhoria")
             break
 
         melhorou_iteracao = False
@@ -131,7 +156,8 @@ def gvns(
             try:
                 custo_p = avaliador.calcular_custo(solucao_p)
             except LimiteAvaliacoesExcedido:
-                print("Estorou avaliações")
+                if verbose:
+                    print("Estourou avaliações")
                 break
 
             solucao_vizinha, custo_vizinho, _, _ = vnd(
@@ -156,7 +182,4 @@ def gvns(
             iter_sem_melhoria += 1
         iter_idx += 1
 
-    # print(f"Iteracoes: {iter_idx}")
-    # print(f"Esgotou: {avaliador.esgotado}")
-    # print(f"Avaliacoes: {avaliador.avaliacoes}")
     return melhor_caminho, melhor_custo
