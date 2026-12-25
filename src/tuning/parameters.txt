@@ -11,6 +11,7 @@ k_max           "--k_max "           i (1, 15)       | algoritmo %in% c("grasp_g
 
 ## --- Outros parâmetros disponíveis no target-runner (descomente se for tunar) ---
 # max_iter      "--max_iter "        i (10, 200)     | algoritmo %in% c("gvns", "grasp_gvns", "grasp_alpha", "grasp_mean", "grasp_mean_alpha")
+# n_reinicios   "--n_reinicios "     i (2, 50)       | algoritmo == "grasp_gvns"
 # alpha_mean    "--alpha_mean "      r (0.01, 1.0)   | algoritmo == "grasp_mean_alpha"
 # ag_pop        "--ag_pop "          i (10, 100)     | algoritmo == "ag"
 # ag_mut        "--ag_mut "          r (0.05, 0.8)   | algoritmo == "ag"

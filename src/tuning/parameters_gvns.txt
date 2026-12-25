@@ -1,0 +1,4 @@
+# Parâmetros para o tuning do GVNS
+algoritmo  "--algoritmo "  c  (gvns)
+alpha      "--alpha "      r  (0.00, 1.00)
+k_max      "--k_max "      i  (1, 20)

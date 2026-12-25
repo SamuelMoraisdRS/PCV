@@ -26,7 +26,7 @@ from src.metaheuristics.gvns import gvns, inversao_random, shift_random, swap_ra
 from src.metaheuristics.memetic import algoritmo_memetico
 
 # Retirados do artigo do SBPO
-INSTANCIAS_SELECIONADAS = [4, 6, 8, 11]
+INSTANCIAS_SELECIONADAS = [1, 4, 6, 8, 9, 11]
 N_AVALIACOES = 1_000_000
 
 
@@ -37,6 +37,7 @@ def build_parser() -> argparse.ArgumentParser:
     # GVNS / GRASP-GVNS / GRASP
     parser.add_argument("--k_max", type=int, default=None)
     parser.add_argument("--max_iter", type=int, default=None)
+    parser.add_argument("--n_reinicios", type=int, default=None)
     parser.add_argument("--alpha", type=float, default=None)
     parser.add_argument("--alpha_mean", type=float, default=None)
 
@@ -57,8 +58,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 PARAMETROS_OBRIGATORIOS = {
-    "grasp_gvns": ("alpha", "k_max"),
-    "gvns": ("k_max",),
+    "grasp_gvns": ("alpha", "k_max", "max_iter", "n_reinicios"),
+    "gvns": (
+        "alpha",
+        "k_max",
+    ),
     "grasp_alpha": ("alpha",),
     "grasp_mean": (),
     "grasp_mean_alpha": ("alpha_mean",),
@@ -99,6 +103,7 @@ def executar_algoritmo(args: argparse.Namespace, grafo_df, seed: int) -> float:
             seed=seed,
             alpha=args.alpha,
             k_max=args.k_max,
+            n_reinicios=args.n_reinicios,
             max_iter_sem_melhoria=args.max_iter,
             n_avaliacoes=N_AVALIACOES,
             verbose=False,
@@ -106,10 +111,8 @@ def executar_algoritmo(args: argparse.Namespace, grafo_df, seed: int) -> float:
         return float(custo)
 
     if args.algoritmo == "gvns":
-        sol_inicial, custo_inicial = vizinho_mais_proximo(grafo_df, 1)
         _, custo = gvns(
-            solucao_inicial=sol_inicial,
-            custo_inicial=custo_inicial,
+            alpha=args.alpha,
             buscas_locais_perturbacao=[swap_random, shift_random, inversao_random],
             heuristicas_busca_local=heuristicas_bl,
             vnd=busca_local_pipe_vnd,

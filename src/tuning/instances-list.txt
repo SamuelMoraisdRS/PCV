@@ -1,7 +1,9 @@
 ## Lista de instâncias selecionadas (artigo SBPO): IDs 4, 6, 8 e 11
 ## (correspondentes a min_36, min_24, min_12 e km_6 em data_loader.py)
 
+1
 4
 6
 8
+9
 11
