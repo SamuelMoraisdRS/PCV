@@ -14,11 +14,13 @@ k_max           "--k_max "           i (1, 15)       | algoritmo %in% c("grasp_g
 # alpha_mean    "--alpha_mean "      r (0.01, 1.0)   | algoritmo == "grasp_mean_alpha"
 # ag_pop        "--ag_pop "          i (10, 100)     | algoritmo == "ag"
 # ag_mut        "--ag_mut "          r (0.05, 0.8)   | algoritmo == "ag"
+# ag_prop_gulosas "--ag_prop_gulosas " r (0.0, 1.0)    | algoritmo == "ag"
 # ag_geracoes   "--ag_geracoes "     i (20, 300)     | algoritmo == "ag"
 # am_pop        "--am_pop "          i (10, 100)     | algoritmo == "am"
 # am_mut        "--am_mut "          r (0.05, 0.8)   | algoritmo == "am"
 # am_geracoes   "--am_geracoes "     i (10, 100)     | algoritmo == "am"
 # am_prob_bl    "--am_prob_bl "      r (0.05, 1.0)   | algoritmo == "am"
+# am_prop_gulosas "--am_prop_gulosas " r (0.0, 1.0)    | algoritmo == "am"
 
 [global]
 digits = 4

@@ -12,7 +12,7 @@ from typing import Callable, List, Tuple
 import numpy as np
 import pandas as pd
 
-from src.config import GA_POP_SIZE, MAX_AVALIACOES
+from src.config import GA_POP_SIZE, MAX_AVALIACOES, GA_PROP_GREEDY
 from src.cost import (
     AvaliadorCusto,
     LimiteAvaliacoesExcedido,
@@ -491,7 +491,7 @@ def algoritmo_genetico(
     n_avaliacoes: int = MAX_AVALIACOES,
     tamanho_populacao: int = GA_POP_SIZE,
     vertice_inicial: int = 1,
-    proporcao_gulosas: float = 0.2,
+    proporcao_gulosas: float = GA_PROP_GREEDY,
     verbose: bool = False,
 ) -> List[Tuple[List[int], float]]:
     """
