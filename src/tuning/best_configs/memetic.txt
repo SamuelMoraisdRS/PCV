@@ -1,5 +1,5 @@
-(.venv) ╭─samuelmorais ~/ufrn/tcc/PCV/src ‹feat/tuning●› 
-╰─$ irace --scenario tuning/scenario_memetic.txt --recovery-file "./irace-memetic.Rdata"             
+(.venv) ╭─samuelmorais ~/ufrn/tcc/G-G-PCV/src ‹feat/tuning●› 
+╰─$ irace --scenario tuning/scenario_memetic.txt --recovery-file "./irace-memetic.Rdata"  && mv irace.Rdata irace-memetic.Rdata && irace --scenario tuning/scenario_genetic.txt 
 #------------------------------------------------------------------------------
 # irace: An implementation in R of (Elitist) Iterated Racing
 # Version: 4.5.1.d5507ea
@@ -18,9 +18,9 @@
 #------------------------------------------------------------------------------
 # installed at: /usr/local/lib/R/site-library/irace
 # called with: --scenario tuning/scenario_memetic.txt --recovery-file ./irace-memetic.Rdata
-# 2026-12-24 13:15:39 -03: Reading parameter file '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/parameters_memetic.txt'.
-# 2026-12-24 13:15:39 -03: Recovering from file: '/home/samuelmorais/ufrn/tcc/PCV/src/irace-memetic.Rdata'
-# 2026-12-24 13:15:39 -03: Initialization
+# 2026-12-25 21:19:13 -03: Reading parameter file '/home/samuelmorais/ufrn/tcc/G-G-PCV/src/tuning/parameters_memetic.txt'.
+# 2026-12-25 21:19:13 -03: Recovering from file: '/home/samuelmorais/ufrn/tcc/G-G-PCV/src/irace-memetic.Rdata'
+# 2026-12-25 21:19:13 -03: Initialization
 # Elitist race
 # Elitist new instances: 1
 # Elitist limit: 2
@@ -33,7 +33,7 @@
 # mu: 5
 # deterministic: FALSE
 
-# 2026-12-24 13:15:40 -03: Iteration 1 of 4
+# 2026-12-25 21:19:13 -03: Iteration 1 of 4
 # experimentsUsed: 0
 # remainingBudget: 5000
 # currentBudget: 1250
@@ -50,25 +50,25 @@
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
 | |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-|x|          1|        208|          1|     1223.000000|        208|00:00:00|   NA|  NA|    NA|
-|x|          2|        208|          1|     914.5000000|        416|00:00:00|+0.00|0.50|0.4976|
-|x|          3|        208|          1|     724.6333333|        624|00:00:00|+0.00|0.33|0.3317|
-|x|          4|        208|          1|     958.9750000|        832|00:00:00|+0.01|0.26|0.4684|
-|=|          5|        208|          1|     836.1600000|       1040|00:00:00|+0.01|0.21|0.3806|
-|=|          6|        208|          1|     900.6333333|       1248|00:00:00|+0.01|0.17|0.3200|
+|x|          1|        208|          1|     344.9000000|        208|00:00:00|   NA|  NA|    NA|
+|x|          2|        208|          1|     783.9500000|        416|00:00:00|+1.00|1.00|0.0000|
+|x|          3|        208|          1|     724.6333333|        624|00:00:00|+1.00|1.00|0.0000|
+|x|          4|        208|          1|     958.9750000|        832|00:00:00|+0.00|0.25|0.2488|
+|=|          5|        208|          1|     854.8400000|       1040|00:00:00|+0.00|0.20|0.1990|
+|=|          6|        208|         11|     1036.083333|       1248|00:00:00|+0.02|0.19|0.3258|
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-Best-so-far configuration:           1    mean value:      900.6333333
+Best-so-far configuration:          11    mean value:      1036.083333
 Description of the best-so-far configuration:
-  .ID. algoritmo am_pop am_mut am_prob_bl am_prop_gulosas .PARENT.
-1    1        am     79 0.2097     0.8477           0.615       NA
+   .ID. algoritmo am_pop am_mut am_prob_bl am_prop_gulosas .PARENT.
+11   11        am     81 0.2483     0.9579          0.4593       NA
 
-# 2026-12-24 13:15:40 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
-  algoritmo am_pop am_mut am_prob_bl am_prop_gulosas
-1        am     79 0.2097     0.8477           0.615
-2        am     38 0.4347     0.3727           0.115
-3        am     59 0.0972     0.6102           0.865
-4        am     99 0.3222     0.1352           0.365
-# 2026-12-24 13:15:40 -03: Iteration 2 of 4
+# 2026-12-25 21:19:14 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+   algoritmo am_pop am_mut am_prob_bl am_prop_gulosas
+11        am     81 0.2483     0.9579          0.4593
+27        am     33 0.0937     0.2751          0.9281
+31        am     23 0.3749     0.3939          0.8031
+43        am     37 0.3538     0.1415          0.1937
+# 2026-12-25 21:19:14 -03: Iteration 2 of 4
 # experimentsUsed: 1248
 # remainingBudget: 3752
 # currentBudget: 1250
@@ -85,30 +85,30 @@ Description of the best-so-far configuration:
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
 | |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-|x|          7|        182|          1|     1662.000000|        182|00:00:00|   NA|  NA|    NA|
-|x|          4|        182|          1|     1662.000000|        360|00:00:00|+0.17|0.59|0.8446|
-|x|          5|        182|          1|     1222.966667|        538|00:00:00|+0.09|0.39|0.6130|
-|x|          3|        182|          1|     1003.450000|        716|00:00:00|+0.06|0.29|0.4723|
-|=|          1|        182|          1|     1047.360000|        894|00:00:00|+0.04|0.23|0.3828|
-|=|          6|        182|          1|     1076.633333|       1072|00:00:00|+0.03|0.20|0.3215|
-|=|          2|        182|          1|     1009.400000|       1250|00:00:00|+0.03|0.17|0.2770|
+|x|          7|        182|         27|     1662.000000|        182|00:00:00|   NA|  NA|    NA|
+|x|          5|        182|         27|     1050.150000|        360|00:00:00|+0.00|0.50|0.4973|
+|x|          4|        182|         27|     1254.100000|        538|00:00:00|+0.19|0.46|0.5546|
+|x|          3|        182|         27|     1092.075000|        716|00:00:00|+0.12|0.34|0.4431|
+|-|          1|        146|         27|     942.6400000|        894|00:00:00|-0.00|0.20|0.4069|
+|-|          6|        122|         27|     1109.250000|       1036|00:00:00|-0.04|0.14|0.5262|
+|=|          2|        122|         27|     1125.500000|       1154|00:00:00|-0.03|0.12|0.5793|
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-Best-so-far configuration:           1    mean value:      1009.400000
+Best-so-far configuration:          27    mean value:      1125.500000
 Description of the best-so-far configuration:
-  .ID. algoritmo am_pop am_mut am_prob_bl am_prop_gulosas .PARENT.
-1    1        am     79 0.2097     0.8477           0.615       NA
+   .ID. algoritmo am_pop am_mut am_prob_bl am_prop_gulosas .PARENT.
+27   27        am     33 0.0937     0.2751          0.9281       NA
 
-# 2026-12-24 13:15:40 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+# 2026-12-25 21:19:14 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
     algoritmo am_pop am_mut am_prob_bl am_prop_gulosas
-1          am     79 0.2097     0.8477          0.6150
-2          am     38 0.4347     0.3727          0.1150
-3          am     59 0.0972     0.6102          0.8650
-212        am     65 0.1021     0.4888          0.9291
-# 2026-12-24 13:15:40 -03: Iteration 3 of 4
-# experimentsUsed: 2498
-# remainingBudget: 2502
-# currentBudget: 1251
-# nbConfigurations: 159
+27         am     33 0.0937     0.2751          0.9281
+31         am     23 0.3749     0.3939          0.8031
+43         am     37 0.3538     0.1415          0.1937
+213        am     30 0.1263     0.1743          0.8000
+# 2026-12-25 21:19:14 -03: Iteration 3 of 4
+# experimentsUsed: 2402
+# remainingBudget: 2598
+# currentBudget: 1299
+# nbConfigurations: 165
 # Markers:
      x No test is performed.
      c Configurations are discarded only due to capping.
@@ -121,32 +121,32 @@ Description of the best-so-far configuration:
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
 | |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-|x|          8|        159|          1|     606.0000000|        159|00:00:00|   NA|  NA|    NA|
-|x|          6|        159|          1|     914.5000000|        314|00:00:00|+1.00|1.00|0.0000|
-|x|          5|        159|          1|     724.6333333|        469|00:00:00|+1.00|1.00|0.0000|
-|x|          7|        159|          1|     958.9750000|        624|00:00:00|+0.00|0.25|0.2484|
-|=|          3|        159|          1|     836.1600000|        779|00:00:00|+0.00|0.20|0.1987|
-|-|          4|        124|          1|     973.8000000|        934|00:00:00|-0.00|0.16|0.3364|
-|=|          1|        124|          1|     1009.400000|       1054|00:00:00|-0.00|0.14|0.2875|
-# 2026-12-24 13:15:41 -03: Recovery completed.
-|=|          2|        124|          1|     958.9750000|       1174|00:00:00|-0.00|0.12|0.2511|
+|x|          8|        165|         27|     438.3000000|        165|00:00:00|   NA|  NA|    NA|
+|x|          6|        165|         27|     1190.300000|        326|00:00:00|+0.00|0.50|0.4970|
+|x|          3|        165|         27|     995.5333333|        487|00:00:00|+0.00|0.33|0.3313|
+|x|          7|        165|         27|     1162.150000|        648|00:00:00|+0.01|0.26|0.4886|
+|=|          1|        165|         27|     998.7000000|        809|00:00:00|+0.01|0.21|0.3925|
+|=|          5|        165|         27|     905.3000000|        970|00:00:00|+0.01|0.17|0.3280|
+|=|          4|        165|         27|     1013.400000|       1131|00:00:00|-0.00|0.14|0.4286|
+# 2026-12-25 21:19:15 -03: Recovery completed.
+|=|          2|        165|         27|     1039.600000|       1292|00:00:00|+0.00|0.13|0.4883|
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-Best-so-far configuration:           1    mean value:      958.9750000
+Best-so-far configuration:          27    mean value:      1039.600000
 Description of the best-so-far configuration:
-  .ID. algoritmo am_pop am_mut am_prob_bl am_prop_gulosas .PARENT.
-1    1        am     79 0.2097     0.8477           0.615       NA
+   .ID. algoritmo am_pop am_mut am_prob_bl am_prop_gulosas .PARENT.
+27   27        am     33 0.0937     0.2751          0.9281       NA
 
-# 2026-12-24 13:15:41 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+# 2026-12-25 21:19:15 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
     algoritmo am_pop am_mut am_prob_bl am_prop_gulosas
-1          am     79 0.2097     0.8477          0.6150
-2          am     38 0.4347     0.3727          0.1150
-3          am     59 0.0972     0.6102          0.8650
-212        am     65 0.1021     0.4888          0.9291
-# 2026-12-24 13:15:41 -03: Iteration 4 of 4
-# experimentsUsed: 3672
-# remainingBudget: 1328
-# currentBudget: 1328
-# nbConfigurations: 151
+27         am     33 0.0937     0.2751          0.9281
+31         am     23 0.3749     0.3939          0.8031
+43         am     37 0.3538     0.1415          0.1937
+213        am     30 0.1263     0.1743          0.8000
+# 2026-12-25 21:19:15 -03: Iteration 4 of 4
+# experimentsUsed: 3694
+# remainingBudget: 1306
+# currentBudget: 1306
+# nbConfigurations: 148
 # Markers:
      x No test is performed.
      c Configurations are discarded only due to capping.
@@ -159,83 +159,44 @@ Description of the best-so-far configuration:
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
 | |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-|x|          9|        151|          1|     344.9000000|        151|00:05:26|   NA|  NA|    NA|
-|x|          4|        151|          1|     1003.450000|        298|00:04:11|+0.00|0.50|0.4967|
-|x|          2|        151|          1|     870.9666667|        445|00:04:02|+0.00|0.33|0.3311|
-|x|          8|        151|          1|     804.7250000|        592|00:04:07|+0.00|0.25|0.2483|
-|=|          6|        151|          1|     888.3800000|        739|00:03:56|+0.00|0.20|0.1987|
-|-|          7|        119|          1|     1017.316667|        886|00:03:59|+0.03|0.19|0.3280|
-|=|          5|        119|          1|     921.2571429|       1001|00:04:14|+0.03|0.16|0.2815|
-|=|          1|        119|          1|     958.9750000|       1116|00:03:11|+0.02|0.14|0.2465|
-|=|          3|        119|          1|     890.7444444|       1231|00:04:32|+0.02|0.13|0.2193|
+|x|          9|        148|         27|     1223.000000|        148|00:04:13|   NA|  NA|    NA|
+|x|          5|        148|         27|     830.6500000|        292|00:06:04|+1.00|1.00|0.0000|
+|x|          7|        148|         27|     1107.766667|        436|00:04:05|+0.00|0.33|0.3311|
+|x|          6|        148|         27|     1316.400000|        580|00:04:05|-0.04|0.22|0.5122|
+|=|          3|        148|         27|     1174.320000|        724|00:04:30|-0.03|0.18|0.4066|
+|=|          8|        148|         27|     1051.650000|        868|00:05:36|-0.02|0.15|0.3373|
+|=|          1|        148|         27|     950.6857143|       1012|00:06:24|-0.02|0.13|0.2882|
+|=|          2|        148|         27|     984.7250000|       1156|00:04:21|-0.01|0.11|0.3678|
+|=|          4|        148|         27|     1059.977778|       1300|00:04:04|+0.01|0.12|0.4338|
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-Best-so-far configuration:           1    mean value:      890.7444444
+Best-so-far configuration:          27    mean value:      1059.977778
 Description of the best-so-far configuration:
-  .ID. algoritmo am_pop am_mut am_prob_bl am_prop_gulosas .PARENT.
-1    1        am     79 0.2097     0.8477           0.615       NA
+   .ID. algoritmo am_pop am_mut am_prob_bl am_prop_gulosas .PARENT.
+27   27        am     33 0.0937     0.2751          0.9281       NA
 
-# 2026-12-24 13:53:25 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+# 2026-12-25 22:02:43 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
     algoritmo am_pop am_mut am_prob_bl am_prop_gulosas
-1          am     79 0.2097     0.8477          0.6150
-2          am     38 0.4347     0.3727          0.1150
-3          am     59 0.0972     0.6102          0.8650
-212        am     65 0.1021     0.4888          0.9291
-# 2026-12-24 13:53:25 -03: Iteration 5 of 5
-# experimentsUsed: 4903
-# remainingBudget: 97
-# currentBudget: 97
-# nbConfigurations: 13
-# Markers:
-     x No test is performed.
-     c Configurations are discarded only due to capping.
-     - The test is performed and some configurations are discarded.
-     = The test is performed but no configuration is discarded.
-     ! The test is performed and configurations could be discarded but elite configurations are preserved.
-     . Alive configurations were already evaluated on this instance and nothing is discarded.
-     : All alive configurations are elite, but some need to be evaluated on this instance.
-
-+-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-| |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
-+-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-|x|         10|         13|          1|     1223.000000|         13|00:00:29|   NA|  NA|    NA|
-|x|          3|         13|          1|     783.9500000|         22|00:00:24|+1.00|1.00|0.0000|
-|x|          9|         13|          1|     637.6000000|         31|00:00:24|+1.00|1.00|0.0000|
-|x|          5|         13|          1|     564.4250000|         40|00:00:24|+1.00|1.00|0.0000|
-|=|          8|         13|          1|     572.7400000|         49|00:00:23|+1.00|1.00|0.0000|
-|=|          4|         13|          1|     754.2833333|         58|00:00:17|+0.00|0.17|0.1538|
-|=|          2|         13|          1|     733.1000000|         67|00:00:23|+0.00|0.14|0.1319|
-|=|          6|         13|          1|     794.3375000|         76|00:00:17|+0.00|0.12|0.1154|
-|=|          1|         13|          1|     841.9666667|         85|00:00:14|+0.00|0.11|0.1026|
-|=|          7|         13|          1|     923.9700000|         94|00:00:14|+0.08|0.17|0.1652|
-+-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-Best-so-far configuration:           1    mean value:      923.9700000
-Description of the best-so-far configuration:
-  .ID. algoritmo am_pop am_mut am_prob_bl am_prop_gulosas .PARENT.
-1    1        am     79 0.2097     0.8477           0.615       NA
-
-# 2026-12-24 13:57:00 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
-    algoritmo am_pop am_mut am_prob_bl am_prop_gulosas
-1          am     79 0.2097     0.8477          0.6150
-2          am     38 0.4347     0.3727          0.1150
-3          am     59 0.0972     0.6102          0.8650
-212        am     65 0.1021     0.4888          0.9291
-# 2026-12-24 13:57:00 -03: Stopped because there is not enough budget left to race more than the minimum (4).
+27         am     33 0.0937     0.2751          0.9281
+31         am     23 0.3749     0.3939          0.8031
+43         am     37 0.3538     0.1415          0.1937
+213        am     30 0.1263     0.1743          0.8000
+# 2026-12-25 22:02:43 -03: Stopped because there is not enough budget left to race more than the minimum (4).
 # You may either increase the budget or set 'minNbSurvival' to a lower value.
-# Iteration: 6
-# nbIterations: 6
-# experimentsUsed: 4997
+# Iteration: 5
+# nbIterations: 5
+# experimentsUsed: 4994
 # timeUsed: 0
-# remainingBudget: 3
-# currentBudget: 3
+# remainingBudget: 6
+# currentBudget: 6
 # number of elites: 4
 # nbConfigurations: 4
-# Total CPU user time: 4855.265, CPU sys time: 297.449, Wall-clock time: 2481.235
-# 2026-12-24 13:57:00 -03: Starting post-selection:
-# Configurations selected: 1, 2, 3.
-# Pending instances: 0, 0, 0.
-# 2026-12-24 13:57:01 -03: seed: 12345
-# Configurations: 3
-# Available experiments: 3
+# Total CPU user time: 5127.284, CPU sys time: 307.688, Wall-clock time: 2609.708
+# 2026-12-25 22:02:43 -03: Starting post-selection:
+# Configurations selected: 27, 31, 43, 213, 548, 549.
+# Pending instances: 0, 0, 0, 0, 0, 0.
+# 2026-12-25 22:02:43 -03: seed: 12345
+# Configurations: 6
+# Available experiments: 6
 # minSurvival: 1
 # Markers:
      x No test is performed.
@@ -249,40 +210,37 @@ Description of the best-so-far configuration:
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
 | |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-|.|          6|          3|          1|     1223.000000|          0|00:00:00|   NA|  NA|    NA|
-|.|         10|          3|          1|     1223.000000|          0|00:00:00|+1.00|1.00|0.0000|
-|.|          7|          3|          1|     1369.333333|          0|00:00:00|+1.00|1.00|0.0000|
-|.|          9|          3|          1|     1113.225000|          0|00:00:00|+1.00|1.00|0.0000|
-|.|          2|          3|          1|     1011.780000|          0|00:00:00|+1.00|1.00|0.0000|
-|.|          1|          3|          1|     1046.983333|          0|00:00:00|+1.00|1.00|0.0000|
-|.|          4|          3|          1|     1134.842857|          0|00:00:00|+1.00|1.00|0.0000|
-|.|          3|          3|          1|     1036.100000|          0|00:00:00|+1.00|1.00|0.0000|
-|.|          8|          3|          1|     988.3111111|          0|00:00:00|+1.00|1.00|0.0000|
-|.|          5|          3|          1|     923.9700000|          0|00:00:00|+1.00|1.00|0.0000|
-|=|         11|          3|          1|     895.0636364|          3|00:00:05|+1.00|1.00|0.0000|
+|.|          1|          6|         27|     344.9000000|          0|00:00:00|   NA|  NA|    NA|
+|.|          8|          6|         27|     391.6000000|          0|00:00:00|+1.00|1.00|0.0000|
+|.|          7|          6|         27|     815.0666667|          0|00:00:00|+1.00|1.00|0.0000|
+|.|          6|          6|         27|     1096.875000|          0|00:00:00|+0.00|0.25|0.2083|
+|.|          9|          6|         27|     1122.100000|          0|00:00:00|+0.00|0.20|0.1667|
+|.|          4|          6|         27|     1212.083333|          0|00:00:00|+0.15|0.29|0.2303|
+|.|          2|          6|         27|     1213.642857|          0|00:00:00|+0.12|0.25|0.2042|
+|.|          3|          6|         27|     1137.687500|          0|00:00:00|+0.11|0.22|0.1829|
+|.|          5|          6|         27|     1059.977778|          0|00:00:00|+0.09|0.19|0.1654|
+|=|         10|          6|         27|     988.4700000|          6|00:00:16|+0.08|0.17|0.1508|
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-Best-so-far configuration:           1    mean value:      895.0636364
+Best-so-far configuration:          27    mean value:      988.4700000
 Description of the best-so-far configuration:
-  .ID. algoritmo am_pop am_mut am_prob_bl am_prop_gulosas .PARENT.
-1    1        am     79 0.2097     0.8477           0.615       NA
+   .ID. algoritmo am_pop am_mut am_prob_bl am_prop_gulosas .PARENT.
+27   27        am     33 0.0937     0.2751          0.9281       NA
 
-# 2026-12-24 13:57:06 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
-  algoritmo am_pop am_mut am_prob_bl am_prop_gulosas
-1        am     79 0.2097     0.8477           0.615
-2        am     38 0.4347     0.3727           0.115
-3        am     59 0.0972     0.6102           0.865
-# Total CPU user time: 4864.43, CPU sys time: 298.099, Wall-clock time: 2487.104
+# 2026-12-25 22:03:00 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+    algoritmo am_pop am_mut am_prob_bl am_prop_gulosas
+27         am     33 0.0937     0.2751          0.9281
+31         am     23 0.3749     0.3939          0.8031
+43         am     37 0.3538     0.1415          0.1937
+213        am     30 0.1263     0.1743          0.8000
+# Total CPU user time: 5158.628, CPU sys time: 309.118, Wall-clock time: 2626.344
 # Best configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
-  algoritmo am_pop am_mut am_prob_bl am_prop_gulosas
-1        am     79 0.2097     0.8477           0.615
-2        am     38 0.4347     0.3727           0.115
-3        am     59 0.0972     0.6102           0.865
+    algoritmo am_pop am_mut am_prob_bl am_prop_gulosas
+27         am     33 0.0937     0.2751          0.9281
+31         am     23 0.3749     0.3939          0.8031
+43         am     37 0.3538     0.1415          0.1937
+213        am     30 0.1263     0.1743          0.8000
 # Best configurations as commandlines (first number is the configuration ID; listed from best to worst according to the sum of ranks):
-1 --algoritmo am --am_pop 79 --am_mut 0.2097 --am_prob_bl 0.8477 --am_prop_gulosas 0.615
-2 --algoritmo am --am_pop 38 --am_mut 0.4347 --am_prob_bl 0.3727 --am_prop_gulosas 0.115
-3 --algoritmo am --am_pop 59 --am_mut 0.0972 --am_prob_bl 0.6102 --am_prop_gulosas 0.865
-
-
-# Testing of elite configurations: 1 
-# Testing iteration configurations: FALSE 
-# 2026-12-24 13:57:06 -03: No test instances, skip testing
+27  --algoritmo am --am_pop 33 --am_mut 0.0937 --am_prob_bl 0.2751 --am_prop_gulosas 0.9281
+31  --algoritmo am --am_pop 23 --am_mut 0.3749 --am_prob_bl 0.3939 --am_prop_gulosas 0.8031
+43  --algoritmo am --am_pop 37 --am_mut 0.3538 --am_prob_bl 0.1415 --am_prop_gulosas 0.1937
+213 --algoritmo am --am_pop 30 --am_mut 0.1263 --am_prob_bl 0.1743 --am_prop_gulosas 0.8
