@@ -25,7 +25,7 @@ def preparar_matriz_custo(grafo: MatrizCusto) -> List[List[float]]:
 
 def calcular_custo(solucao: Sequence[int], grafo_np: MatrizCusto) -> float:
     """
-    Calculo completo do custo de rota. Custo O(n).
+    Calculo completo do custo de rota. Custo O(n). Usado apos crossover no algoritmo genetico
     """
     n_pts = len(solucao)
     if n_pts <= 1:
@@ -47,7 +47,7 @@ def calcular_custo(solucao: Sequence[int], grafo_np: MatrizCusto) -> float:
 
 def delta_swap(solucao: Sequence[int], i: int, j: int, d: List[List[float]]) -> float:
     """
-    Calcula custo da solução após o swap de forma incremental. Custo O(1); faz a diferença entre a adição e remoção da aresta
+    Calcula custo da solução após o swap de forma incremental. Custo O(1). faz a diferença entre a adição e remoção da aresta
     """
     if i == j:
         return 0.0
@@ -101,6 +101,7 @@ def delta_inversao(
 
     a, b = solucao[idx_inicio - 1] - 1, solucao[idx_inicio] - 1
     c, e = solucao[idx_fim_inclusivo] - 1, solucao[idx_fim_inclusivo + 1] - 1
+    # Soma novas arestas e subtrai as removidas
     return (d[a][c] + d[b][e]) - (d[a][b] + d[c][e])
 
 
@@ -111,7 +112,7 @@ class LimiteAvaliacoesExcedido(Exception):
 class AvaliadorCusto:
     """
     Centraliza o cálculo de custo (completo e incremental) e contabiliza
-    as avaliações da função objetivo até o limite configurado.
+    as avaliações da função objetivo até o limite configurado (numero global de avaliacoes da funcao objetivo).
     """
 
     def __init__(
@@ -125,8 +126,7 @@ class AvaliadorCusto:
     def esgotado(self) -> bool:
         """Indica se o orçamento de avaliações foi atingido."""
         return (
-            self.max_avaliacoes is not None
-            and self.avaliacoes >= self.max_avaliacoes
+            self.max_avaliacoes is not None and self.avaliacoes >= self.max_avaliacoes
         )
 
     def registrar_avaliacao(self) -> None:
