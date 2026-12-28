@@ -16,15 +16,7 @@ import pandas as pd
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
-from src.config import (
-    DEFAULT_RESULTS_DIR,
-    GRASP_GVNS_ALPHA,
-    GRASP_GVNS_K_MAX,
-    GRASP_GVNS_MAX_ITER_SEM_MELHORIA,
-    GRASP_GVNS_N_REINICIOS,
-    MAX_AVALIACOES,
-    SEEDS,
-)
+from src.config import DEFAULT_RESULTS_DIR, SEEDS
 from src.data_loader import get_problem_instances
 from src.metaheuristics.grasp_gvns import grasp_gvns
 
@@ -32,11 +24,11 @@ from src.metaheuristics.grasp_gvns import grasp_gvns
 def executar_experimento_grasp_gvns(
     seeds: List[int] | None = None,
     alvos_ids: List[int] | None = None,
-    alpha: float = GRASP_GVNS_ALPHA,
-    k_max: int = GRASP_GVNS_K_MAX,
-    n_reinicios: int = GRASP_GVNS_N_REINICIOS,
-    max_iter: int | None = GRASP_GVNS_MAX_ITER_SEM_MELHORIA,
-    n_avaliacoes: int = MAX_AVALIACOES,
+    alpha: float | None = None,
+    k_max: int | None = None,
+    n_reinicios: int | None = None,
+    max_iter: int | None = None,
+    n_avaliacoes: int | None = None,
     excel_path: str | Path | None = None,
     output_dir: str | Path | None = None,
     salvar_csv: bool = True,
@@ -48,11 +40,21 @@ def executar_experimento_grasp_gvns(
     out_dir = Path(output_dir or DEFAULT_RESULTS_DIR)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"alpha: {alpha}")
-    print(f"k_max: {k_max}")
     print(f"Lista de instancias recebida: {alvos_ids}")
     if seeds is None:
         seeds = list(SEEDS)
+
+    grasp_gvns_kwargs = {}
+    if alpha is not None:
+        grasp_gvns_kwargs["alpha"] = alpha
+    if k_max is not None:
+        grasp_gvns_kwargs["k_max"] = k_max
+    if n_reinicios is not None:
+        grasp_gvns_kwargs["n_reinicios"] = n_reinicios
+    if max_iter is not None:
+        grasp_gvns_kwargs["max_iter_sem_melhoria"] = max_iter
+    if n_avaliacoes is not None:
+        grasp_gvns_kwargs["n_avaliacoes"] = n_avaliacoes
 
     instancias_problema, _, mapeamento_problemas = get_problem_instances(excel_path)
     nome_por_id = {
@@ -78,8 +80,9 @@ def executar_experimento_grasp_gvns(
         }
 
         if verbose:
+            alpha_info = f" (alpha={alpha})" if alpha is not None else ""
             print(
-                f"\nExecutando GRASP+GVNS (alpha={alpha}) para o Problema ID {id_problema} "
+                f"\nExecutando GRASP+GVNS{alpha_info} para o Problema ID {id_problema} "
                 f"({nome_instancia}) com {len(seeds)} seeds..."
             )
 
@@ -88,12 +91,8 @@ def executar_experimento_grasp_gvns(
             rota_res, custo_res = grasp_gvns(
                 grafo_np=grafo_np,
                 seed=seed,
-                alpha=alpha,
-                k_max=k_max,
-                n_reinicios=n_reinicios,
-                max_iter_sem_melhoria=max_iter,
-                n_avaliacoes=n_avaliacoes,
                 verbose=verbose,
+                **grasp_gvns_kwargs,
             )
             tempo_exec = time.perf_counter() - t0
 
@@ -162,20 +161,20 @@ if __name__ == "__main__":
     parser.add_argument(
         "--alpha",
         type=float,
-        default=GRASP_GVNS_ALPHA,
-        help=f"Parâmetro alpha da LRC do GRASP (padrão: {GRASP_GVNS_ALPHA})",
+        default=None,
+        help="Parâmetro alpha da LRC do GRASP (padrão: definido na metaheurística)",
     )
     parser.add_argument(
         "--n-reinicios",
         type=int,
-        default=GRASP_GVNS_N_REINICIOS,
-        help=f"Número de reinícios do multi-start (padrão: {GRASP_GVNS_N_REINICIOS})",
+        default=None,
+        help="Número de reinícios do multi-start (padrão: definido na metaheurística)",
     )
     parser.add_argument(
         "--max-iter",
         type=int,
-        default=GRASP_GVNS_MAX_ITER_SEM_MELHORIA,
-        help=f"Limite de iterações sem melhoria do GVNS por restart (padrão: {GRASP_GVNS_MAX_ITER_SEM_MELHORIA})",
+        default=None,
+        help="Limite de iterações sem melhoria do GVNS por restart (padrão: definido na metaheurística)",
     )
     parser.add_argument(
         "--quick",

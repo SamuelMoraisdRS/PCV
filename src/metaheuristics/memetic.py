@@ -9,7 +9,13 @@ from collections.abc import Callable
 
 import pandas as pd
 
-from src.config import MAX_AVALIACOES, MEMETIC_POP_SIZE, MEMETIC_PROP_GREEDY
+from src.config import (
+    MAX_AVALIACOES,
+    MEMETIC_POP_SIZE,
+    MEMETIC_PROB_BUSCA_LOCAL,
+    MEMETIC_PROP_GREEDY,
+    MEMETIC_TAXA_MUTACAO,
+)
 from src.cost import AvaliadorCusto, LimiteAvaliacoesExcedido
 from src.local_search import busca_local_pipe_vnd
 from src.metaheuristics.genetic import (
@@ -27,13 +33,13 @@ def algoritmo_memetico(
     grafo: pd.DataFrame,
     populacao_inicial: list[tuple[list[int], float]] | None = None,
     numero_geracoes: int | None = None,
-    taxa_mutacao: float = 0.3,
+    taxa_mutacao: float = MEMETIC_TAXA_MUTACAO,
     mutacao: Callable = mutacao_inversao,
     selecao: Callable = elitismo,
     cruzamento_fn: Callable = cruzamento,
     renovacao: Callable = renovacao_elitismo,
     heuristicas_busca_local: list[Callable] | None = None,
-    probabilidade_busca_local: float = 0.2,
+    probabilidade_busca_local: float = MEMETIC_PROB_BUSCA_LOCAL,
     crossover_operator: Callable = crossover_ox,
     n_avaliacoes: int = MAX_AVALIACOES,
     tamanho_populacao: int = MEMETIC_POP_SIZE,

@@ -16,13 +16,7 @@ import pandas as pd
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
-from src.config import (
-    DEFAULT_RESULTS_DIR,
-    GVNS_ALPHA,
-    GVNS_K_MAX,
-    MAX_AVALIACOES,
-    SEEDS,
-)
+from src.config import DEFAULT_RESULTS_DIR, SEEDS
 from src.data_loader import get_problem_instances
 from src.metaheuristics.gvns import gvns
 
@@ -30,10 +24,10 @@ from src.metaheuristics.gvns import gvns
 def executar_experimento_gvns(
     seeds: List[int] | None = None,
     alvos_ids: List[int] | None = None,
-    alpha: float = GVNS_ALPHA,
-    k_max: int = GVNS_K_MAX,
+    alpha: float | None = None,
+    k_max: int | None = None,
     max_iter_sem_melhoria: int | None = None,
-    n_avaliacoes: int = MAX_AVALIACOES,
+    n_avaliacoes: int | None = None,
     excel_path: str | Path | None = None,
     output_dir: str | Path | None = None,
     salvar_csv: bool = True,
@@ -77,20 +71,28 @@ def executar_experimento_gvns(
         }
 
         if verbose:
+            alpha_info = f" (alpha={alpha})" if alpha is not None else ""
             print(
-                f"\nExecutando GVNS (alpha={alpha}) para o Problema ID {id_problema} ({nome_instancia}) com {len(seeds)} seeds..."
+                f"\nExecutando GVNS{alpha_info} para o Problema ID {id_problema} ({nome_instancia}) com {len(seeds)} seeds..."
             )
+
+        gvns_kwargs = {}
+        if alpha is not None:
+            gvns_kwargs["alpha"] = alpha
+        if k_max is not None:
+            gvns_kwargs["k_max"] = k_max
+        if max_iter_sem_melhoria is not None:
+            gvns_kwargs["max_iter_sem_melhoria"] = max_iter_sem_melhoria
+        if n_avaliacoes is not None:
+            gvns_kwargs["n_avaliacoes"] = n_avaliacoes
 
         for seed in seeds:
             t0 = time.perf_counter()
             rota_gvns, custo_gvns = gvns(
                 grafo_np=grafo_np,
                 seed=seed,
-                alpha=alpha,
-                k_max=k_max,
-                max_iter_sem_melhoria=max_iter_sem_melhoria,
-                n_avaliacoes=n_avaliacoes,
                 verbose=False,
+                **gvns_kwargs,
             )
             tempo_exec = time.perf_counter() - t0
 

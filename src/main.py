@@ -21,7 +21,7 @@ from src.experiments.exp_hc_pipe_vnd import executar_experimento_hc_pipe_vnd
 from src.experiments.exp_hc_basic_vnd import executar_experimento_hc_basic_vnd
 from src.experiments.exp_gvns import executar_experimento_gvns
 from src.experiments.exp_ga_memetico import executar_experimento_ga_memetico
-from src.experiments.exp_grasp import GRASP_ALPHA_MEAN, executar_experimento_grasp
+from src.experiments.exp_grasp import executar_experimento_grasp
 from src.experiments.exp_grasp_gvns import executar_experimento_grasp_gvns
 from src.experiments.exp_consolidado import consolidar_resultados
 
@@ -175,11 +175,11 @@ def main():
     if args.exp in ["all", "grasp", "grasp_mean", "grasp_m_a"]:
         print("\n>>> [5/6] Executando GRASPs...")
         if args.exp == "grasp_mean":
-            variantes_grasp = {"mean": None}
+            variantes_grasp = ["mean"]
         elif args.exp == "grasp_m_a":
-            variantes_grasp = {"mean_alpha": GRASP_ALPHA_MEAN}
+            variantes_grasp = ["mean_alpha"]
         else:
-            variantes_grasp = None
+            variantes_grasp = ["alpha"]
 
         df_grasp = executar_experimento_grasp(
             variantes=variantes_grasp,

@@ -12,7 +12,13 @@ from typing import Callable, List, Tuple
 import numpy as np
 import pandas as pd
 
-from src.config import GA_POP_SIZE, MAX_AVALIACOES, GA_PROP_GREEDY
+from src.config import (
+    GA_NUM_EXECUCOES,
+    GA_POP_SIZE,
+    GA_PROP_GREEDY,
+    GA_TAXA_MUTACAO,
+    MAX_AVALIACOES,
+)
 from src.cost import (
     AvaliadorCusto,
     LimiteAvaliacoesExcedido,
@@ -40,7 +46,7 @@ def criar_populacao(
     grafo: pd.DataFrame,
     tamanho: int = GA_POP_SIZE,
     vertice_inicial: int = 1,
-    proporcao_gulosas: float = 0.2,
+    proporcao_gulosas: float = GA_PROP_GREEDY,
     avaliador: AvaliadorCusto | None = None,
     verbose: bool = True,
 ) -> List[Tuple[List[int], float]]:
@@ -482,7 +488,7 @@ def algoritmo_genetico(
     grafo: pd.DataFrame,
     populacao_inicial: List[Tuple[List[int], float]] | None = None,
     numero_geracoes: int | None = None,
-    taxa_mutacao: float = 0.4,
+    taxa_mutacao: float = GA_TAXA_MUTACAO,
     mutacao: Callable = mutacao_inversao,
     selecao: Callable = elitismo,
     cruzamento_fn: Callable = cruzamento,
@@ -548,9 +554,9 @@ def executar_problema(
     nome_problema: str,
     matriz: pd.DataFrame,
     cromossomos: List[Tuple[List[int], float]],
-    num_execucoes: int = 20,
+    num_execucoes: int = GA_NUM_EXECUCOES,
     num_geracoes: int | None = None,
-    taxa_mutacao: float = 0.4,
+    taxa_mutacao: float = GA_TAXA_MUTACAO,
     mutacao: Callable = mutacao_inversao,
     selecao: Callable = elitismo,
     cruzamento_fn: Callable = cruzamento,

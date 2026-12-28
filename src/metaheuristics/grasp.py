@@ -13,7 +13,7 @@ from typing import Callable, Dict, List, Tuple
 import numpy as np
 import pandas as pd
 
-from src.config import MAX_AVALIACOES
+from src.config import GRASP_ALPHA_CLASSIC, GRASP_ALPHA_MEAN, MAX_AVALIACOES
 from src.cost import AvaliadorCusto, LimiteAvaliacoesExcedido
 from src.local_search import busca_local_pipe_vnd
 
@@ -179,7 +179,6 @@ def _grasp_loop(
     melhor_custo = math.inf
     avaliador = AvaliadorCusto(grafo_np, max_avaliacoes=n_avaliacoes)
     iter_sem_melhoria = 0
-
     while not avaliador.esgotado:
         if (
             max_iter_sem_melhoria is not None
@@ -244,7 +243,7 @@ def _construir_solucao_grasp(
 # Variante 1 — GRASP basico com LRCAlpha (Feo & Resende, 1995)
 def grasp_alpha(
     grafo: pd.DataFrame,
-    alpha: float,
+    alpha: float = GRASP_ALPHA_CLASSIC,
     max_iter_sem_melhoria: int | None = None,
     vertice_inicial: int = 1,
     heuristicas_busca_local: List[Callable] | None = None,
@@ -343,7 +342,7 @@ def grasp_mean(
 # Variante 3 — GRASP com LRCMeanAlpha (média + fração dos piores)
 def grasp_mean_alpha(
     grafo: pd.DataFrame,
-    alpha: float,
+    alpha: float = GRASP_ALPHA_MEAN,
     max_iter_sem_melhoria: int | None = None,
     vertice_inicial: int = 1,
     heuristicas_busca_local: List[Callable] | None = None,

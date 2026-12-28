@@ -18,25 +18,15 @@ import pandas as pd
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
-from src.config import DEFAULT_RESULTS_DIR, MAX_AVALIACOES, SEEDS
+from src.config import DEFAULT_RESULTS_DIR, SEEDS
 from src.data_loader import get_problem_instances
 from src.local_search import swap, shift, inversao, busca_local_pipe_vnd
 from src.metaheuristics.grasp import grasp_alpha, grasp_mean, grasp_mean_alpha
 
-# Defaults (recomendado mover para src/config.py)
-try:
-    from src.config import (
-        GRASP_ALPHA_CLASSIC,
-        GRASP_ALPHA_MEAN,
-    )
-except ImportError:
-    GRASP_ALPHA_CLASSIC = 0.15
-    GRASP_ALPHA_MEAN = 0.3
-
 # Dispatch: variante → (função, precisa de alpha?)
 _VARIANTES_DISPATCH = {
-    "alpha":      (grasp_alpha,      True),
-    "mean":       (grasp_mean,       False),
+    "alpha": (grasp_alpha, True),
+    "mean": (grasp_mean, False),
     "mean_alpha": (grasp_mean_alpha, True),
 }
 
@@ -53,11 +43,11 @@ def _obter_nomes_instancias(instancias_problema) -> Dict[int, str]:
 
 
 def executar_experimento_grasp(
-    variantes: Dict[str, float | None] | None = None,
+    variantes: Dict[str, float | None] | List[str] | None = None,
     seeds: List[int] | None = None,
     alvos_ids: List[int] | None = None,
     max_iter_sem_melhoria: int | None = None,
-    n_avaliacoes: int = MAX_AVALIACOES,
+    n_avaliacoes: int | None = None,
     usar_busca_local: bool = True,
     excel_path: str | Path | None = None,
     output_dir: str | Path | None = None,
@@ -65,17 +55,17 @@ def executar_experimento_grasp(
     verbose: bool = True,
 ) -> pd.DataFrame:
     """
-    Aplica as três variantes do GRASP a cada instância e retorna estatísticas
+    Aplica as variantes do GRASP a cada instância e retorna estatísticas
     em formato long (uma linha por instância × variante).
 
     Parâmetros:
-    - variantes: dict variante→alpha. Se None, usa:
-        {"alpha": 0.15, "mean": None, "mean_alpha": 0.3}
+    - variantes: dict variante→alpha (ou lista de nomes de variantes). Se None,
+      executa todas usando os parâmetros padrão definidos nas metaheurísticas.
     - seeds: lista de seeds. Se None, usa SEEDS do config (1000-1019).
       IMPORTANTE: use o MESMO conjunto para todas as variantes (pareamento).
     - alvos_ids: IDs (1 a 12) a executar. Se None, executa todos.
-    - max_iter_sem_melhoria: limite de iterações consecutivas sem melhoria (None = sem limite).
-    - n_avaliacoes: orçamento máximo de avaliações da função objetivo.
+    - max_iter_sem_melhoria: limite de iterações consecutivas sem melhoria (None = padrão da metaheurística).
+    - n_avaliacoes: orçamento máximo de avaliações da função objetivo (None = padrão da metaheurística).
     - usar_busca_local: se True, aplica Pipe-VND após cada construção.
     """
     out_dir = Path(output_dir or DEFAULT_RESULTS_DIR)
@@ -84,31 +74,31 @@ def executar_experimento_grasp(
     if seeds is None:
         seeds = list(SEEDS)
     if variantes is None:
-        variantes = {
-            "alpha": GRASP_ALPHA_CLASSIC,
-            "mean": None,
-            "mean_alpha": GRASP_ALPHA_MEAN,
+        variantes_dict: Dict[str, float | None] = {
+            var: None for var in _VARIANTES_DISPATCH
         }
+    elif isinstance(variantes, (list, tuple, set)):
+        variantes_dict = {var: None for var in variantes}
+    else:
+        variantes_dict = dict(variantes)
 
     # Validação
-    for var in variantes:
+    for var in variantes_dict:
         if var not in _VARIANTES_DISPATCH:
             raise ValueError(
                 f"Variante desconhecida: {var!r}. Use {list(_VARIANTES_DISPATCH)}"
             )
-    for var, alpha in variantes.items():
-        _, precisa_alpha = _VARIANTES_DISPATCH[var]
-        if precisa_alpha and alpha is None:
-            raise ValueError(f"Variante {var!r} requer alpha")
 
     # Obter instâncias e nomes
     instancias_problema, _, mapeamento_problemas = get_problem_instances(excel_path)
     for nome, matriz, _ in instancias_problema:
         arr = matriz.to_numpy()
-        print(f"{nome}: shape={arr.shape}, dtype={arr.dtype}, "
-              f"NaN={np.isnan(arr).sum() if arr.dtype != object else 'object'}, "
-              f"inf={np.isinf(arr).sum() if arr.dtype != object else 'object'}")
-        print(f"  [0,0]={arr[0,0]!r}, [0,1]={arr[0,1]!r}, [1,1]={arr[1,1]!r}")
+        print(
+            f"{nome}: shape={arr.shape}, dtype={arr.dtype}, "
+            f"NaN={np.isnan(arr).sum() if arr.dtype != object else 'object'}, "
+            f"inf={np.isinf(arr).sum() if arr.dtype != object else 'object'}"
+        )
+        print(f"  [0,0]={arr[0, 0]!r}, [0,1]={arr[0, 1]!r}, [1,1]={arr[1, 1]!r}")
     nome_por_id = _obter_nomes_instancias(instancias_problema)
 
     heuristicas_bl = [swap, shift, inversao] if usar_busca_local else None
@@ -124,11 +114,15 @@ def executar_experimento_grasp(
         nome_instancia = nome_por_id.get(id_problema, f"problema_{id_problema}")
         resultados[id_problema] = {}
 
-        for variante, alpha in variantes.items():
+        for variante, alpha in variantes_dict.items():
             funcao, precisa_alpha = _VARIANTES_DISPATCH[variante]
 
             if verbose:
-                alpha_str = f" (alpha={alpha})" if precisa_alpha else ""
+                alpha_str = (
+                    f" (alpha={alpha})"
+                    if precisa_alpha and alpha is not None
+                    else ""
+                )
                 print(
                     f"\nGRASP[{variante}]{alpha_str} — "
                     f"ID {id_problema} ({nome_instancia}) "
@@ -146,12 +140,14 @@ def executar_experimento_grasp(
                 np.random.seed(seed)
 
                 kwargs = dict(
-                    max_iter_sem_melhoria=max_iter_sem_melhoria,
-                    n_avaliacoes=n_avaliacoes,
                     vertice_inicial=1,
                     heuristicas_busca_local=heuristicas_bl,
                 )
-                if precisa_alpha:
+                if max_iter_sem_melhoria is not None:
+                    kwargs["max_iter_sem_melhoria"] = max_iter_sem_melhoria
+                if n_avaliacoes is not None:
+                    kwargs["n_avaliacoes"] = n_avaliacoes
+                if precisa_alpha and alpha is not None:
                     kwargs["alpha"] = alpha
 
                 t0 = time.perf_counter()
@@ -167,8 +163,7 @@ def executar_experimento_grasp(
 
                 if verbose:
                     print(
-                        f"  Seed {seed} concluída em {tempo:.3f}s | "
-                        f"Custo: {custo:.2f}"
+                        f"  Seed {seed} concluída em {tempo:.3f}s | Custo: {custo:.2f}"
                     )
 
             resultados[id_problema][variante] = {
@@ -185,37 +180,37 @@ def executar_experimento_grasp(
         nome_instancia = nome_por_id.get(id_problema, f"problema_{id_problema}")
 
         # Melhor global entre variantes (para freq_global)
-        melhor_global = min(
-            r["melhor_custo"] for r in resultados[id_problema].values()
-        )
+        melhor_global = min(r["melhor_custo"] for r in resultados[id_problema].values())
 
         for variante, dados in resultados[id_problema].items():
             custos = dados["custos"]
             tempos = dados["tempos"]
-            alpha = variantes[variante]
+            alpha = variantes_dict[variante]
 
             melhor_local = dados["melhor_custo"]
             freq_local = int(np.sum(np.isclose(custos, melhor_local)))
             freq_global = int(np.sum(np.isclose(custos, melhor_global)))
             desvio = float(custos.std(ddof=1)) if len(custos) > 1 else 0.0
 
-            linhas.append({
-                "ID": id_problema,
-                "Instância": nome_instancia,
-                "Variante": variante,
-                "Alpha": alpha if alpha is not None else float("nan"),
-                "Custo Médio": float(custos.mean()),
-                "Desvio Padrão": desvio,
-                "Melhor Custo": float(melhor_local),
-                "Mediana": float(np.median(custos)),
-                "Min": float(custos.min()),
-                "Max": float(custos.max()),
-                "Freq. Melhor Local": freq_local,
-                "Freq. Melhor Global": freq_global,
-                "Tempo Médio (s)": float(tempos.mean()),
-                "Tempo Total (s)": float(tempos.sum()),
-                "Melhor Rota": dados["melhor_rota"],
-            })
+            linhas.append(
+                {
+                    "ID": id_problema,
+                    "Instância": nome_instancia,
+                    "Variante": variante,
+                    "Alpha": alpha if alpha is not None else float("nan"),
+                    "Custo Médio": float(custos.mean()),
+                    "Desvio Padrão": desvio,
+                    "Melhor Custo": float(melhor_local),
+                    "Mediana": float(np.median(custos)),
+                    "Min": float(custos.min()),
+                    "Max": float(custos.max()),
+                    "Freq. Melhor Local": freq_local,
+                    "Freq. Melhor Global": freq_global,
+                    "Tempo Médio (s)": float(tempos.mean()),
+                    "Tempo Total (s)": float(tempos.sum()),
+                    "Melhor Rota": dados["melhor_rota"],
+                }
+            )
 
     df = pd.DataFrame(linhas)
 
@@ -245,13 +240,15 @@ def formatar_relatorio_grasp(df: pd.DataFrame) -> pd.DataFrame:
         lambda r: f"{r['Custo Médio']:.2f} ± {r['Desvio Padrão']:.2f}",
         axis=1,
     )
-    df_fmt["Alpha"] = df_fmt["Alpha"].apply(
-        lambda x: "—" if pd.isna(x) else f"{x:.2f}"
-    )
+    df_fmt["Alpha"] = df_fmt["Alpha"].apply(lambda x: "—" if pd.isna(x) else f"{x:.2f}")
     df_fmt["Tempo Médio (s)"] = df_fmt["Tempo Médio (s)"].apply(lambda x: f"{x:.3f}s")
     df_fmt["Melhor Custo"] = df_fmt["Melhor Custo"].apply(lambda x: f"{x:.2f}")
-    df_fmt["Freq. Melhor Global"] = df_fmt["Freq. Melhor Global"].apply(lambda x: f"{x}x")
-    return df_fmt.drop(columns=["Desvio Padrão", "Mediana", "Min", "Max", "Tempo Total (s)"])
+    df_fmt["Freq. Melhor Global"] = df_fmt["Freq. Melhor Global"].apply(
+        lambda x: f"{x}x"
+    )
+    return df_fmt.drop(
+        columns=["Desvio Padrão", "Mediana", "Min", "Max", "Tempo Total (s)"]
+    )
 
 
 # ==============================================================================
@@ -262,54 +259,61 @@ def formatar_relatorio_grasp(df: pd.DataFrame) -> pd.DataFrame:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Executa o experimento GRASP.")
     parser.add_argument(
-        "--variantes", nargs="+",
+        "--variantes",
+        nargs="+",
         choices=list(_VARIANTES_DISPATCH.keys()),
         default=None,
-        help="Variantes a executar (padrão: todas)."
+        help="Variantes a executar (padrão: todas).",
     )
     parser.add_argument(
-        "--alphas", nargs="+", type=float, default=None,
-        help="Alphas para as variantes que precisam (na ordem das variantes)."
+        "--alphas",
+        nargs="+",
+        type=float,
+        default=None,
+        help="Alphas para as variantes que precisam (na ordem das variantes).",
     )
     parser.add_argument(
-        "--instances", type=int, nargs="+", default=None,
-        help="IDs das instâncias alvo (ex: 11 12)."
+        "--instances",
+        type=int,
+        nargs="+",
+        default=None,
+        help="IDs das instâncias alvo (ex: 11 12).",
     )
     parser.add_argument(
-        "--seeds", type=int, nargs="+", default=None,
-        help="Lista de seeds personalizadas."
+        "--seeds",
+        type=int,
+        nargs="+",
+        default=None,
+        help="Lista de seeds personalizadas.",
     )
     parser.add_argument(
-        "--iteracoes-sem-melhoria", type=int, default=None,
-        help="Iterações consecutivas sem melhoria no GRASP (padrão: None = sem limite)."
+        "--iteracoes-sem-melhoria",
+        type=int,
+        default=None,
+        help="Iterações consecutivas sem melhoria no GRASP (padrão: None = sem limite).",
     )
     parser.add_argument(
-        "--avaliacoes", type=int, default=MAX_AVALIACOES,
-        help=f"Orçamento máximo de avaliações (padrão: {MAX_AVALIACOES})."
+        "--avaliacoes",
+        type=int,
+        default=None,
+        help="Orçamento máximo de avaliações (padrão: definido na metaheurística).",
     )
     parser.add_argument(
-        "--sem-busca-local", action="store_true",
-        help="Desativa a busca local (GRASP construtivo puro)."
+        "--sem-busca-local",
+        action="store_true",
+        help="Desativa a busca local (GRASP construtivo puro).",
     )
     parser.add_argument(
-        "--quick", action="store_true",
-        help="Execução rápida (instâncias 11 e 12 com 2 seeds)."
+        "--quick",
+        action="store_true",
+        help="Execução rápida (instâncias 11 e 12 com 2 seeds).",
     )
     args = parser.parse_args()
 
     # Configurar variantes
     if args.variantes is None:
-        variantes = {
-            "alpha": GRASP_ALPHA_CLASSIC,
-            "mean": None,
-            "mean_alpha": GRASP_ALPHA_MEAN,
-        }
+        variantes = None
     else:
-        alpha_defaults = {
-            "alpha": GRASP_ALPHA_CLASSIC,
-            "mean": None,
-            "mean_alpha": GRASP_ALPHA_MEAN,
-        }
         variantes = {}
         for i, var in enumerate(args.variantes):
             if var == "mean":
@@ -317,7 +321,7 @@ if __name__ == "__main__":
             elif args.alphas and i < len(args.alphas):
                 variantes[var] = args.alphas[i]
             else:
-                variantes[var] = alpha_defaults[var]
+                variantes[var] = None
 
     alvos = [11, 12] if args.quick else args.instances
     s = [1000, 1001] if args.quick else args.seeds
