@@ -4,14 +4,6 @@ High-level method wrappers for simple method invocations as in notebook Cell 79.
 
 import pandas as pd
 
-from src.config import (
-    MAX_AVALIACOES,
-    GA_TAXA_MUTACAO,
-    GA_POP_SIZE,
-    MEMETIC_POP_SIZE,
-    MEMETIC_TAXA_MUTACAO,
-    MEMETIC_PROB_BUSCA_LOCAL,
-)
 from src.constructive import insercao_mais_barata, vizinho_mais_proximo
 from src.local_search import (
     busca_local_primeira_melhoria,
@@ -62,19 +54,19 @@ def m_ga(
     grafo: pd.DataFrame,
     populacao: list[tuple[list[int], float]] | None = None,
     numero_geracoes: int | None = None,
-    n_avaliacoes: int = MAX_AVALIACOES,
+    n_avaliacoes: int | None = None,
 ) -> tuple[list[int], float]:
-    """Executa Algoritmo Genético com critério padrão de avaliações (1.000.000) e mutação 0.4."""
+    """Executa Algoritmo Genético usando os parâmetros padrão definidos na metaheurística."""
+    kwargs = {"n_avaliacoes": n_avaliacoes} if n_avaliacoes is not None else {}
     resultado = algoritmo_genetico(
         grafo,
         populacao,
         numero_geracoes=numero_geracoes,
-        taxa_mutacao=GA_TAXA_MUTACAO,
         mutacao=mutacao_inversao,
         selecao=elitismo,
         cruzamento_fn=cruzamento,
         renovacao=renovacao_elitismo_parcial,
-        n_avaliacoes=n_avaliacoes,
+        **kwargs,
     )
     return min(resultado, key=lambda x: x[1])
 
@@ -84,21 +76,20 @@ def m_memetico(
     populacao: list[tuple[list[int], float]] | None = None,
     verbose: bool = False,
     numero_geracoes: int | None = None,
-    n_avaliacoes: int = MAX_AVALIACOES,
+    n_avaliacoes: int | None = None,
 ) -> tuple[list[int], float]:
-    """Executa Algoritmo Memético com critério padrão de avaliações (1.000.000), mutação 0.3 e BL 0.2."""
+    """Executa Algoritmo Memético usando os parâmetros padrão definidos na metaheurística."""
+    kwargs = {"n_avaliacoes": n_avaliacoes} if n_avaliacoes is not None else {}
     pop_final, _, _ = algoritmo_memetico(
         grafo,
         populacao,
         numero_geracoes=numero_geracoes,
-        taxa_mutacao=MEMETIC_TAXA_MUTACAO,
         mutacao=mutacao_inversao,
         selecao=elitismo,
         cruzamento_fn=cruzamento,
         renovacao=renovacao_elitismo,
         heuristicas_busca_local=[swap, shift, inversao],
-        probabilidade_busca_local=MEMETIC_PROB_BUSCA_LOCAL,
-        n_avaliacoes=n_avaliacoes,
         verbose=verbose,
+        **kwargs,
     )
     return min(pop_final, key=lambda x: x[1])
