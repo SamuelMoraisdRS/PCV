@@ -5,8 +5,9 @@ with GVNS under a per-restart evaluation budget (remaining budget divided by
 remaining restarts) and `max_iter_sem_melhoria` as an additional stop criterion.
 """
 
-from typing import Callable, List, Tuple
 import random
+from collections.abc import Callable
+
 import numpy as np
 
 from src.config import (
@@ -27,6 +28,69 @@ from src.metaheuristics.gvns import (
 )
 
 
+def _forward_path_relinking(
+    solucao_origem: list[int],
+    custo_origem: float,
+    solucao_guia: list[int],
+    avaliador: AvaliadorCusto,
+) -> tuple[list[int], float]:
+    """
+    Executa forward Path Relinking de `solucao_origem` até `solucao_guia`
+    usando trocas (swap) e cálculo incremental de custo.
+    """
+    m = len(solucao_origem)
+    if m <= 3 or solucao_origem == solucao_guia:
+        return list(solucao_origem), float(custo_origem)
+
+    atual = list(solucao_origem)
+    custo_atual = float(custo_origem)
+    melhor_caminho = list(solucao_origem)
+    melhor_custo = float(custo_origem)
+
+    # Mapa pra consultar em O(1) o índice do vertice atual da solução origem
+    pos_atual = {v: idx for idx, v in enumerate(atual[1:-1], start=1)}
+    # mapa de diferenças da solução origem com relacao à guia
+    diffs = {p for p in range(1, m - 1) if atual[p] != solucao_guia[p]}
+
+    try:
+        while len(diffs) > 2:
+            melhor_p = -1
+            melhor_q = -1
+            melhor_delta = float("inf")
+
+            for p in diffs:
+                q = pos_atual[solucao_guia[p]]
+                # Evita avaliar duas vezes o mesmo par em ciclos de tamanho 2
+                if p > q and atual[p] == solucao_guia[q]:
+                    continue
+
+                delta = avaliador.delta_swap(atual, p, q)
+                if delta < melhor_delta:
+                    melhor_delta = delta
+                    melhor_p = p
+                    melhor_q = q
+
+            if melhor_p == -1:
+                break
+
+            u, v = atual[melhor_p], atual[melhor_q]
+            atual[melhor_p], atual[melhor_q] = v, u
+            pos_atual[u], pos_atual[v] = melhor_q, melhor_p
+            custo_atual += melhor_delta
+
+            diffs.discard(melhor_p)
+            if atual[melhor_q] == solucao_guia[melhor_q]:
+                diffs.discard(melhor_q)
+
+            if custo_atual < melhor_custo - 1e-9:
+                melhor_caminho = list(atual)
+                melhor_custo = custo_atual
+    except LimiteAvaliacoesExcedido:
+        pass
+
+    return melhor_caminho, melhor_custo
+
+
 def grasp_gvns(
     grafo_np: MatrizCusto,
     seed: int | None = None,
@@ -36,11 +100,11 @@ def grasp_gvns(
     n_reinicios: int = GRASP_GVNS_N_REINICIOS,
     max_iter_sem_melhoria: int | None = GRASP_GVNS_MAX_ITER_SEM_MELHORIA,
     n_avaliacoes: int = MAX_AVALIACOES,
-    buscas_locais_perturbacao: List[Callable[[List[int]], List[int]]] | None = None,
-    heuristicas_busca_local: List[Callable] | None = None,
+    buscas_locais_perturbacao: list[Callable[[list[int]], list[int]]] | None = None,
+    heuristicas_busca_local: list[Callable] | None = None,
     vnd: Callable = busca_local_pipe_vnd,
     verbose: bool = False,
-) -> Tuple[List[int], float]:
+) -> tuple[list[int], float]:
     """
     Híbrido Multi-start GRASP + GVNS.
 
@@ -80,8 +144,9 @@ def grasp_gvns(
     grafo_arr = np.asarray(avaliador_global.d)
     lrc = LRCAlpha(alpha=alpha)
 
-    melhor_caminho: List[int] = []
+    melhor_caminho: list[int] = []
     melhor_custo = float("inf")
+    pool_pr: list[tuple[list[int] | None, float | None]] = [(None, None)] * n_reinicios
 
     for iter_grasp in range(n_reinicios):
         if avaliador_global.esgotado:
@@ -103,6 +168,9 @@ def grasp_gvns(
 
         reinicios_restantes = n_reinicios - iter_grasp
         orcamento_restante = n_avaliacoes - avaliador_global.avaliacoes
+        # NOTE : Caso o orcamento acabe antes do VNS
+        # TODO : Verificar se é possível
+        pool_pr[iter_grasp] = (solucao_grasp, custo_grasp)
         if orcamento_restante <= 0:
             break
 
@@ -129,10 +197,43 @@ def grasp_gvns(
             melhor_caminho = list(solucao_gvns)
             melhor_custo = custo_gvns
 
+        pool_pr[iter_grasp] = (solucao_gvns, custo_gvns)
+
         if verbose:
             print(
                 f"GRASP-GVNS reinício {iter_grasp + 1}/{n_reinicios} | "
                 f"Orçamento GVNS: {orcamento_gvns} (usado: {avaliador_local.avaliacoes}) | "
+                f"Melhor: {melhor_custo:.2f} | "
+                f"Avaliações totais: {avaliador_global.avaliacoes}/{n_avaliacoes}"
+            )
+
+    # NOTE : O(n²)
+    solucoes_pr = [(s, c) for s, c in pool_pr if s is not None and c is not None]
+    if len(solucoes_pr) >= 2 and not avaliador_global.esgotado:
+        for i, (sol_origem, custo_origem) in enumerate(solucoes_pr):
+            for j, (sol_guia, _) in enumerate(solucoes_pr):
+                if i == j or sol_origem == sol_guia:
+                    continue
+                if avaliador_global.esgotado:
+                    break
+
+                sol_pr, custo_pr = _forward_path_relinking(
+                    sol_origem,
+                    custo_origem,
+                    sol_guia,
+                    avaliador_global,
+                )
+                if custo_pr < melhor_custo - 1e-9:
+                    melhor_caminho = sol_pr
+                    melhor_custo = avaliador_global.calcular_custo(
+                        melhor_caminho, contar=False
+                    )
+            if avaliador_global.esgotado:
+                break
+
+        if verbose:
+            print(
+                f"GRASP-GVNS Forward Path Relinking concluído | "
                 f"Melhor: {melhor_custo:.2f} | "
                 f"Avaliações totais: {avaliador_global.avaliacoes}/{n_avaliacoes}"
             )
