@@ -5,16 +5,13 @@ Executes individual or all methods and experimentations.
 
 from pathlib import Path
 import argparse
-import math
 import sys
-
-import pandas as pd
 
 # Allow direct execution
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.config import DEFAULT_RESULTS_DIR, DEFAULT_EXCEL_PATH, MAPPER_TAGS, SEEDS
+from src.config import DEFAULT_RESULTS_DIR, DEFAULT_EXCEL_PATH, SEEDS
 from src.data_loader import get_problem_instances
 from src.experiments.exp_hc_bl import executar_experimento_hc_bl
 from src.experiments.exp_hc_pipe_vnd import executar_experimento_hc_pipe_vnd
@@ -23,7 +20,10 @@ from src.experiments.exp_gvns import executar_experimento_gvns
 from src.experiments.exp_ga_memetico import executar_experimento_ga_memetico
 from src.experiments.exp_grasp import executar_experimento_grasp
 from src.experiments.exp_grasp_gvns import executar_experimento_grasp_gvns
-from src.experiments.exp_consolidado import consolidar_resultados
+from src.experiments.exp_consolidado import (
+    consolidar_resultados,
+    gerar_consolidado_compacto,
+)
 
 
 def main():
@@ -203,53 +203,27 @@ def main():
 
     if args.exp in ["all", "consolidado"]:
         print("\n>>> [6/6] Consolidando Resultados...")
-        if df_placar_bl is None:
-            bl_latest = out_dir / "resultados_hc_buscas_locais_latest.csv"
-            if bl_latest.exists():
-                df_placar_bl = pd.read_csv(bl_latest)
-        if df_placar_vnd is None:
-            vnd_latest = out_dir / "resultados_hc_bvnd_latest.csv"
-            if vnd_latest.exists():
-                df_placar_vnd = pd.read_csv(vnd_latest)
-        if df_gvns is None and (out_dir / "resultados_experimentais_gvns.csv").exists():
-            df_gvns = pd.read_csv(out_dir / "resultados_experimentais_gvns.csv")
-        if (
-            df_ga_memetico is None
-            and (out_dir / "resultados_comparativo_ga_memetico.csv").exists()
-        ):
-            df_ga_memetico = pd.read_csv(
-                out_dir / "resultados_comparativo_ga_memetico.csv"
-            )
-        if (
-            df_grasp is None
-            and (out_dir / "resultados_experimentais_grasp.csv").exists()
-        ):
-            df_grasp = pd.read_csv(out_dir / "resultados_experimentais_grasp.csv")
-        if (
-            df_grasp_gvns is None
-            and (out_dir / "resultados_experimentais_grasp_gvns.csv").exists()
-        ):
-            df_grasp_gvns = pd.read_csv(
-                out_dir / "resultados_experimentais_grasp_gvns.csv"
-            )
-
         df_cons = consolidar_resultados(
             df_placar_bl=df_placar_bl,
             df_placar_vnd=df_placar_vnd,
             df_gvns=df_gvns,
             df_ga_memetico=df_ga_memetico,
             df_grasp_gvns=df_grasp_gvns,
+            df_grasp=df_grasp,
             output_dir=out_dir,
             salvar=True,
             verbose=True,
         )
-        df_compacto = _gerar_consolidado_compacto(
-            df_cons=df_cons,
-            out_dir=out_dir,
+        df_compacto = gerar_consolidado_compacto(
+            df_placar_bl=df_placar_bl,
+            df_placar_vnd=df_placar_vnd,
             df_gvns=df_gvns,
             df_ga_memetico=df_ga_memetico,
-            df_grasp=df_grasp,
             df_grasp_gvns=df_grasp_gvns,
+            df_grasp=df_grasp,
+            output_dir=out_dir,
+            salvar=True,
+            verbose=True,
         )
         print("\n--- Resumo Final Consolidado ---")
         print(
@@ -269,162 +243,6 @@ def main():
         print(df_compacto.head(15).to_string(index=False))
 
     print("\nConcluído com sucesso!")
-
-
-def _parse_media_desvio(valor: object) -> tuple[float, float]:
-    """Extrai (média, desvio padrão) de strings no formato 'média ± desvio'."""
-    texto = str(valor)
-    if "±" in texto:
-        media_str, desvio_str = texto.split("±", 1)
-        return float(media_str.strip()), float(desvio_str.strip())
-    num = float(texto)
-    return num, 0.0
-
-
-def _parse_freq(valor: object) -> int:
-    """Extrai inteiro de strings de frequência no formato '18x' ou numérico."""
-    if pd.isna(valor):
-        return 0
-    return int(str(valor).strip().rstrip("xX"))
-
-
-def _gerar_consolidado_compacto(
-    df_cons: pd.DataFrame,
-    out_dir: Path,
-    df_gvns: pd.DataFrame | None = None,
-    df_ga_memetico: pd.DataFrame | None = None,
-    df_grasp: pd.DataFrame | None = None,
-    df_grasp_gvns: pd.DataFrame | None = None,
-) -> pd.DataFrame:
-    """Gera versão compactada por instância e abordagem com métricas resumidas."""
-    freq_ga: dict[str, int] = {}
-    freq_mem: dict[str, int] = {}
-    if df_ga_memetico is not None:
-        for _, row in df_ga_memetico.iterrows():
-            inst = str(row["Instância"])
-            if "GA Freq. Melhor" in row:
-                freq_ga[inst] = _parse_freq(row["GA Freq. Melhor"])
-            if "Memético+VND Freq. Melhor" in row:
-                freq_mem[inst] = _parse_freq(row["Memético+VND Freq. Melhor"])
-            elif "Memético Freq. Melhor" in row:
-                freq_mem[inst] = _parse_freq(row["Memético Freq. Melhor"])
-
-    freq_gvns: dict[str, int] = {}
-    if df_gvns is not None and "GVNS Freq. Melhor" in df_gvns.columns:
-        col_inst = "Instância" if "Instância" in df_gvns.columns else "Nome_Instancia"
-        for _, row in df_gvns.iterrows():
-            raw_inst = str(row[col_inst])
-            inst = MAPPER_TAGS.get(raw_inst, raw_inst)
-            freq_gvns[inst] = _parse_freq(row["GVNS Freq. Melhor"])
-
-    freq_grasp_gvns: dict[str, int] = {}
-    if df_grasp_gvns is not None and "GRASP+GVNS Freq. Melhor" in df_grasp_gvns.columns:
-        col_inst = (
-            "Instância" if "Instância" in df_grasp_gvns.columns else "Nome_Instancia"
-        )
-        for _, row in df_grasp_gvns.iterrows():
-            raw_inst = str(row[col_inst])
-            inst = MAPPER_TAGS.get(raw_inst, raw_inst)
-            freq_grasp_gvns[inst] = _parse_freq(row["GRASP+GVNS Freq. Melhor"])
-
-    grasp_por_inst: dict[str, list[dict]] = {}
-    if df_grasp is not None:
-        for _, row in df_grasp.iterrows():
-            raw_inst = str(row["Instância"])
-            inst = MAPPER_TAGS.get(raw_inst, raw_inst)
-            grasp_por_inst.setdefault(inst, []).append(
-                {
-                    "abordagem": f"GRASP ({row['Variante']})",
-                    "melhor": float(row["Melhor Custo"]),
-                    "media": float(row["Custo Médio"]),
-                    "desvio": float(row["Desvio Padrão"]),
-                    "freq_local": _parse_freq(row["Freq. Melhor Local"]),
-                }
-            )
-
-    linhas: list[dict] = []
-    for _, row in df_cons.iterrows():
-        inst = str(row["Instância"])
-        ga_media, ga_std = _parse_media_desvio(row["GA Custo Médio"])
-        mem_media, mem_std = _parse_media_desvio(row["Memético+VND Custo Médio"])
-        gvns_media, gvns_std = _parse_media_desvio(row["GVNS Custo Médio"])
-
-        registros = [
-            {
-                "abordagem": "HC+BL",
-                "melhor": float(row["HC+BL Melhor"]),
-                "media": float(row["HC+BL Melhor"]),
-                "desvio": 0.0,
-                "freq_local": 1,
-            },
-            {
-                "abordagem": "HC+VND",
-                "melhor": float(row["HC+VND Melhor"]),
-                "media": float(row["HC+VND Melhor"]),
-                "desvio": 0.0,
-                "freq_local": 1,
-            },
-            {
-                "abordagem": "GA",
-                "melhor": float(row["GA Melhor"]),
-                "media": ga_media,
-                "desvio": ga_std,
-                "freq_local": freq_ga.get(inst, 0),
-            },
-            {
-                "abordagem": "Memético+VND",
-                "melhor": float(row["Memético+VND Melhor"]),
-                "media": mem_media,
-                "desvio": mem_std,
-                "freq_local": freq_mem.get(inst, 0),
-            },
-            {
-                "abordagem": "GVNS",
-                "melhor": float(row["GVNS Melhor"]),
-                "media": gvns_media,
-                "desvio": gvns_std,
-                "freq_local": freq_gvns.get(inst, 0),
-            },
-        ]
-        if pd.notna(row.get("GRASP+GVNS Melhor")):
-            grasp_gvns_media, grasp_gvns_std = _parse_media_desvio(
-                row["GRASP+GVNS Custo Médio"]
-            )
-            registros.append(
-                {
-                    "abordagem": "GRASP+GVNS",
-                    "melhor": float(row["GRASP+GVNS Melhor"]),
-                    "media": grasp_gvns_media,
-                    "desvio": grasp_gvns_std,
-                    "freq_local": freq_grasp_gvns.get(inst, 0),
-                }
-            )
-        registros.extend(grasp_por_inst.get(inst, []))
-
-        melhor_conhecido = min(r["melhor"] for r in registros)
-        for r in registros:
-            atingiu_conhecido = math.isclose(
-                r["melhor"], melhor_conhecido, rel_tol=1e-7, abs_tol=1e-4
-            )
-            linhas.append(
-                {
-                    "Instância": inst,
-                    "Abordagem": r["abordagem"],
-                    "Melhor Valor": round(r["melhor"], 2),
-                    "Valor Médio": round(r["media"], 2),
-                    "Desvio Padrão": round(r["desvio"], 2),
-                    "Vezes Melhor Conhecido": r["freq_local"]
-                    if atingiu_conhecido
-                    else 0,
-                    "Vezes Ótimo Local": r["freq_local"],
-                }
-            )
-
-    df_compacto = pd.DataFrame(linhas)
-    compacto_csv = out_dir / "resultados_consolidados_compacto.csv"
-    df_compacto.to_csv(compacto_csv, index=False)
-    print(f" - CSV compactado: {compacto_csv}")
-    return df_compacto
 
 
 if __name__ == "__main__":

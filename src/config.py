@@ -35,6 +35,22 @@ MAPPER_TAGS = {
 TAG_TO_ID = {tag: idx + 1 for idx, tag in enumerate(MAPPER_TAGS.values())}
 ID_TO_TAG = {v: k for k, v in TAG_TO_ID.items()}
 
+# Best Known Values per instance
+MELHORES_VALORES_CONHECIDOS = {
+    "km_48": 1942.3,
+    "min_48": 1973.0,
+    "km_36": 1695.0,
+    "min_36": 1662.0,
+    "km_24": 1321.0,
+    "min_24": 1223.0,
+    "km_12": 672.7,
+    "min_12": 606.0,
+    "km_7": 438.3,
+    "min_7": 364.0,
+    "km_6": 344.9,
+    "min_6": 305.0,
+}
+
 # Default Metaheuristic Parameters
 MAX_AVALIACOES = 1_000_000
 

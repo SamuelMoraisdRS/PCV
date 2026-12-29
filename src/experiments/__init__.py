@@ -10,7 +10,10 @@ from src.experiments.exp_hc_basic_vnd import (
 )
 from src.experiments.exp_gvns import executar_experimento_gvns
 from src.experiments.exp_ga_memetico import executar_experimento_ga_memetico
-from src.experiments.exp_consolidado import consolidar_resultados
+from src.experiments.exp_consolidado import (
+    consolidar_resultados,
+    gerar_consolidado_compacto,
+)
 
 __all__ = [
     "executar_experimento_hc_bl",
@@ -20,4 +23,5 @@ __all__ = [
     "executar_experimento_gvns",
     "executar_experimento_ga_memetico",
     "consolidar_resultados",
+    "gerar_consolidado_compacto",
 ]
