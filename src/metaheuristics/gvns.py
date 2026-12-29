@@ -21,6 +21,9 @@ from src.metaheuristics.grasp import LRCAlpha, _construir_solucao_grasp
 # Buscas Locais / Perturbações Aleatórias (Shaking)
 # ==============================================================================
 
+# Versão aleatorizadas das BLs. Retornam um membro aleatório da vizinhaça.
+# Usadas apenas para o shaking
+
 
 def shift_random(solucao: List[int]) -> List[int]:
     """
@@ -67,7 +70,8 @@ def intensified_shaking(
     k: int,
 ) -> List[int]:
     """
-    Aplica k vezes uma busca local / perturbação sorteada aleatoriamente.
+    Aplica k vezes uma busca local perturbação sorteada aleatoriamente.
+    Segue o Palopsitas, mas não parece pertubar muito (não parece ter muita intensificação)
     """
     solucao_atual = solucao_inicial
     busca_local = random.choice(buscas_locais)
@@ -100,10 +104,10 @@ def gvns(
     """
     General Variable Neighborhood Search (GVNS).
 
-    Quando `solucao_inicial` não é fornecida, constrói uma solução inicial via
-    método guloso aleatorizado (LRCAlpha com `alpha`) e a refina com shaking + VND.
-    Para ao atingir `n_avaliacoes` ou `max_iter_sem_melhoria` (quando especificado).
-    Quando `avaliador` é fornecido, respeita o orçamento de avaliações compartilhado.
+    Quando solucao_inicial não é fornecida, constrói uma solução inicial via
+    método guloso aleatorizado (LRCAlpha com alpha igual o GRASP clássico) e a refina com shaking + VND.
+    Para ao atingir n_avaliacoes ou max_iter_sem_melhoria (se for especificado).
+    Quando avaliador é fornecido, respeita o orçamento de avaliações compartilhado.
     """
     if seed is not None:
         random.seed(seed)

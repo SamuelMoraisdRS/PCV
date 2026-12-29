@@ -2,14 +2,16 @@
 Evaluation and incremental cost calculation functions for TSP solutions.
 """
 
-from typing import List, Sequence, Union
+from collections.abc import Sequence
+from typing import Union
+
 import numpy as np
 
 # NOTE : Usar em outros scripts
-MatrizCusto = Union[np.ndarray, List[List[float]]]
+MatrizCusto = Union[np.ndarray, list[list[float]]]
 
 
-def preparar_matriz_custo(grafo: MatrizCusto) -> List[List[float]]:
+def preparar_matriz_custo(grafo: MatrizCusto) -> list[list[float]]:
     """
     Transforma a matriz de distancias (Dataframe ou np.ndarray) para list[list[float]].
     Deve ser mais eficiente.
@@ -44,13 +46,18 @@ def calcular_custo(solucao: Sequence[int], grafo_np: MatrizCusto) -> float:
 
 # Cálculo incremental de custos
 
+# TODO : as referencias tem subtração por 1 pela fonte de dados ser 1-based. Mudar.
 
-def delta_swap(solucao: Sequence[int], i: int, j: int, d: List[List[float]]) -> float:
+# TODO : Memoizar?
+
+
+def delta_swap(solucao: Sequence[int], i: int, j: int, d: list[list[float]]) -> float:
     """
     Calcula custo da solução após o swap de forma incremental. Custo O(1). faz a diferença entre a adição e remoção da aresta
     """
     if i == j:
         return 0.0
+    # NOTE : Seria possível cortar pela metade as avalia
     if i > j:
         i, j = j, i
 
@@ -66,9 +73,9 @@ def delta_swap(solucao: Sequence[int], i: int, j: int, d: List[List[float]]) -> 
     )
 
 
-def delta_shift(solucao: Sequence[int], i: int, j: int, d: List[List[float]]) -> float:
+def delta_shift(solucao: Sequence[int], i: int, j: int, d: list[list[float]]) -> float:
     """
-    Calcula custo da solução após o shift de forma incremental. Custo O(1); faz a diferença entre a adição e remoção da aresta
+    Calcula custo da solução após o shift de forma incremental. Custo O(1). faz a diferença entre a adição e remoção da aresta
     """
     if i == j:
         return 0.0
@@ -81,6 +88,7 @@ def delta_shift(solucao: Sequence[int], i: int, j: int, d: List[List[float]]) ->
         )
 
     v_prev, v = solucao[j - 1] - 1, solucao[j] - 1
+    # print(f"v = {v}")
     return (d[v_prev][u] + d[u][v] + d[u_prev][u_next]) - (
         d[v_prev][v] + d[u_prev][u] + d[u][u_next]
     )
@@ -90,10 +98,10 @@ def delta_inversao(
     solucao: Sequence[int],
     idx_inicio: int,
     idx_fim_inclusivo: int,
-    d: List[List[float]],
+    d: list[list[float]],
 ) -> float:
     """
-    Calcula custo da solução após o a inversão (2-opt) de forma incremental. Custo O(1); faz a diferença entre a adição e remoção
+    Calcula custo da solução após o a inversão (2-opt) de forma incremental. Custo O(1). faz a diferença entre a adição e remoção
     das arestas.
     """
     if idx_fim_inclusivo <= idx_inicio:
@@ -101,7 +109,7 @@ def delta_inversao(
 
     a, b = solucao[idx_inicio - 1] - 1, solucao[idx_inicio] - 1
     c, e = solucao[idx_fim_inclusivo] - 1, solucao[idx_fim_inclusivo + 1] - 1
-    # Soma novas arestas e subtrai as removidas
+    # Soma s novas arestas e subtrai as removidas
     return (d[a][c] + d[b][e]) - (d[a][b] + d[c][e])
 
 
@@ -111,14 +119,14 @@ class LimiteAvaliacoesExcedido(Exception):
 
 class AvaliadorCusto:
     """
-    Centraliza o cálculo de custo (completo e incremental) e contabiliza
+    Centraliza o cálculo de custo (completo ou incremental) e contabiliza
     as avaliações da função objetivo até o limite configurado (numero global de avaliacoes da funcao objetivo).
     """
 
     def __init__(
         self, grafo: MatrizCusto, max_avaliacoes: int | None = 1_000_000
     ) -> None:
-        self.d: List[List[float]] = preparar_matriz_custo(grafo)
+        self.d: list[list[float]] = preparar_matriz_custo(grafo)
         self.max_avaliacoes = max_avaliacoes
         self.avaliacoes: int = 0
 
@@ -135,8 +143,9 @@ class AvaliadorCusto:
             raise LimiteAvaliacoesExcedido()
         self.avaliacoes += 1
 
+    # NOTE: Repeticao, mas não importa
     def calcular_custo(self, solucao: Sequence[int], contar: bool = True) -> float:
-        """Calcula o custo completo da rota delegando para calcular_custo."""
+        """Calcula o custo completo da rota delegando para calcular_custo"""
         if contar:
             self.registrar_avaliacao()
         return calcular_custo(solucao, self.d)
@@ -144,7 +153,7 @@ class AvaliadorCusto:
     def delta_swap(
         self, solucao: Sequence[int], i: int, j: int, contar: bool = True
     ) -> float:
-        """Calcula o delta incremental de swap delegando para delta_swap."""
+        """Calcula o delta incremental de swap delegando para delta_swap"""
         if contar:
             self.registrar_avaliacao()
         return delta_swap(solucao, i, j, self.d)
@@ -152,7 +161,7 @@ class AvaliadorCusto:
     def delta_shift(
         self, solucao: Sequence[int], i: int, j: int, contar: bool = True
     ) -> float:
-        """Calcula o delta incremental de shift delegando para delta_shift."""
+        """Calcula o delta incremental de shift delegando para delta_shift"""
         if contar:
             self.registrar_avaliacao()
         return delta_shift(solucao, i, j, self.d)
@@ -164,7 +173,7 @@ class AvaliadorCusto:
         idx_fim_inclusivo: int,
         contar: bool = True,
     ) -> float:
-        """Calcula o delta incremental de inversão delegando para delta_inversao."""
+        """Calcula o delta incremental de inversão delegando para delta_inversao"""
         if contar:
             self.registrar_avaliacao()
         return delta_inversao(solucao, idx_inicio, idx_fim_inclusivo, self.d)

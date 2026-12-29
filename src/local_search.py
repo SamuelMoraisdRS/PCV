@@ -161,6 +161,7 @@ def _passo_inversao_inc(
     return False, 0.0
 
 
+# TODO : Gambiarra satanica pra n ter que mudar as assinaturas. Tirar depois
 _PASSOS_INCREMENTAIS: Dict[
     str,
     Callable[[List[int], List[List[float]], AvaliadorCusto | None], Tuple[bool, float]],
@@ -211,7 +212,6 @@ def busca_local_primeira_melhoria(
     melhoria = True
 
     # Fallback para o calcular custo normal
-    try:
         while melhoria:
             melhoria = False
             for nova_solucao in heuristica(solucao_atual):
@@ -281,6 +281,7 @@ def busca_local_pipe_vnd(
     heuristicas_busca_local: List[Callable],
     grafo_np: MatrizCusto,
     avaliador: AvaliadorCusto | None = None,
+    vnd = busca_local_primeira_melhoria
 ) -> Tuple[List[int], float, Dict[str, int], int]:
     """
     Pipe Variable Neighborhood Descent (Pipe-VND).
@@ -335,6 +336,7 @@ def busca_local_pipe_vnd(
 # Aplicação de Pipelines
 # ==============================================================================
 
+# TODO : Mover
 
 def aplicar_problema_pipe_vnd(
     grafo: pd.DataFrame,
