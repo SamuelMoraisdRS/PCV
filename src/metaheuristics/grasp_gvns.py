@@ -34,7 +34,7 @@ def grasp_gvns(
     vertice_inicial: int = 1,
     k_max: int = GRASP_GVNS_K_MAX,
     n_reinicios: int = GRASP_GVNS_N_REINICIOS,
-    max_iter_sem_melhoria: int | None = GRASP_GVNS_MAX_ITER_SEM_MELHORIA,
+    max_iter_sem_melhoria: int | None = None,
     n_avaliacoes: int = MAX_AVALIACOES,
     buscas_locais_perturbacao: List[Callable[[List[int]], List[int]]] | None = None,
     heuristicas_busca_local: List[Callable] | None = None,

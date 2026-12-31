@@ -1,4 +1,4 @@
-(.venv) ╭─samuelmorais ~/ufrn/tcc/G-G-PCV/src ‹refact/consertar-grasp-gvns●› 
+(.venv) ╭─samuelmorais ~/ufrn/tcc/PCV/src ‹main●› 
 ╰─$ irace --scenario tuning/scenario_grasp_gvns.txt
 #------------------------------------------------------------------------------
 # irace: An implementation in R of (Elitist) Iterated Racing
@@ -18,25 +18,25 @@
 #------------------------------------------------------------------------------
 # installed at: /usr/local/lib/R/site-library/irace
 # called with: --scenario tuning/scenario_grasp_gvns.txt
-# 2026-12-25 17:08:48 -03: Reading parameter file '/home/samuelmorais/ufrn/tcc/G-G-PCV/src/tuning/parameters_grasp_gvns.txt'.
-# 2026-12-25 17:08:48 -03: Initialization
+# 2026-12-31 10:45:02 -03: Reading parameter file '/home/samuelmorais/ufrn/tcc/PCV/src/tuning/parameters_grasp_gvns.txt'.
+# 2026-12-31 10:45:03 -03: Initialization
 # Elitist race
 # Elitist new instances: 1
 # Elitist limit: 2
-# nbIterations: 3
-# minNbSurvival: 3
-# nbParameters: 3
+# nbIterations: 4
+# minNbSurvival: 4
+# nbParameters: 4
 # seed: 12345
 # confidence level: 0.95
-# budget: 3000
+# budget: 5000
 # mu: 5
 # deterministic: FALSE
 
-# 2026-12-25 17:08:49 -03: Iteration 1 of 3
+# 2026-12-31 10:45:03 -03: Iteration 1 of 4
 # experimentsUsed: 0
-# remainingBudget: 3000
-# currentBudget: 1000
-# nbConfigurations: 166
+# remainingBudget: 5000
+# currentBudget: 1250
+# nbConfigurations: 208
 # Markers:
      x No test is performed.
      c Configurations are discarded only due to capping.
@@ -49,28 +49,29 @@
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
 | |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-|x|          1|        166|          1|     344.9000000|        166|00:03:42|   NA|  NA|    NA|
-|x|          2|        166|          1|     783.9500000|        332|00:05:23|+1.00|1.00|0.0000|
-|x|          3|        166|          1|     724.6333333|        498|00:05:12|+1.00|1.00|0.0000|
-|x|          4|        166|          1|     958.9750000|        664|00:05:10|+0.00|0.25|0.2485|
-|=|          5|        166|          1|     854.8400000|        830|00:03:29|+0.00|0.20|0.1988|
-|=|          6|        166|          2|     1036.083333|        996|00:05:03|-0.00|0.17|0.3265|
+|x|          1|        208|          1|     344.9000000|        208|00:07:36|   NA|  NA|    NA|
+|x|          2|        208|          1|     783.9500000|        416|00:06:17|+0.00|0.50|0.4976|
+|x|          3|        208|          1|     724.6333333|        624|00:06:29|+0.00|0.33|0.3317|
+|x|          4|        208|          1|     958.9750000|        832|00:06:12|-0.00|0.25|0.5051|
+|=|          5|        208|          1|     854.8400000|       1040|00:06:56|-0.00|0.20|0.4026|
+|=|          6|        208|          8|     1036.083333|       1248|00:07:22|-0.01|0.16|0.5008|
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-Best-so-far configuration:           2    mean value:      1036.083333
+Best-so-far configuration:           8    mean value:      1036.083333
 Description of the best-so-far configuration:
-  .ID.  algoritmo  alpha k_max max_iter n_reinicios .PARENT.
-2    2 grasp_gvns 0.4806    20       19          10       NA
+  .ID.  algoritmo  alpha k_max n_reinicios use_max_iter max_iter .PARENT.
+8    8 grasp_gvns 0.0766    16          10           no       NA       NA
 
-# 2026-12-25 17:36:50 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
-   algoritmo  alpha k_max max_iter n_reinicios
-2 grasp_gvns 0.4806    20       19          10
-5 grasp_gvns 0.6056     2       20          10
-7 grasp_gvns 0.3556     7       18          10
-# 2026-12-25 17:36:50 -03: Iteration 2 of 3
-# experimentsUsed: 996
-# remainingBudget: 2004
-# currentBudget: 1002
-# nbConfigurations: 145
+# 2026-12-31 11:25:58 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+    algoritmo  alpha k_max n_reinicios use_max_iter max_iter
+8  grasp_gvns 0.0766    16          10           no       NA
+11 grasp_gvns 0.7641     9          10          yes       51
+15 grasp_gvns 0.3891     7          10           no       NA
+22 grasp_gvns 0.2328    19          10          yes       77
+# 2026-12-31 11:25:58 -03: Iteration 2 of 4
+# experimentsUsed: 1248
+# remainingBudget: 3752
+# currentBudget: 1250
+# nbConfigurations: 182
 # Markers:
      x No test is performed.
      c Configurations are discarded only due to capping.
@@ -83,29 +84,30 @@ Description of the best-so-far configuration:
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
 | |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-|x|          7|        145|          5|     1662.000000|        145|00:04:04|   NA|  NA|    NA|
-|x|          4|        145|          5|     1662.000000|        287|00:03:51|+0.15|0.58|0.8972|
-|x|          1|        145|          5|     1222.966667|        429|00:02:48|+0.08|0.38|0.6301|
-|x|          5|        145|          5|     1026.800000|        571|00:02:56|+0.05|0.29|0.4806|
-|=|          2|        145|          5|     1066.040000|        713|00:03:51|+0.04|0.23|0.3876|
-|=|          3|        145|          5|     989.3666667|        855|00:03:36|+0.03|0.19|0.3246|
-|=|          6|        145|          5|     1125.500000|        997|00:03:53|+0.00|0.15|0.4225|
+|x|          7|        182|          8|     1662.000000|        182|00:05:27|   NA|  NA|    NA|
+|x|          6|        182|          8|     1802.150000|        360|00:05:21|-0.04|0.48|1.0452|
+|x|          3|        182|          8|     1403.433333|        538|00:05:43|-0.02|0.32|0.6799|
+|x|          5|        182|          8|     1162.150000|        716|00:06:10|-0.01|0.24|0.5057|
+|=|          2|        182|          8|     1174.320000|        894|00:05:27|-0.01|0.19|0.4029|
+|=|          1|        182|          8|     1036.083333|       1072|00:06:20|-0.01|0.16|0.3349|
+|=|          4|        182|          8|     1125.500000|       1250|00:05:19|+0.01|0.16|0.4247|
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-Best-so-far configuration:           5    mean value:      1125.500000
+Best-so-far configuration:           8    mean value:      1125.500000
 Description of the best-so-far configuration:
-  .ID.  algoritmo  alpha k_max max_iter n_reinicios .PARENT.
-5    5 grasp_gvns 0.6056     2       20          10       NA
+  .ID.  algoritmo  alpha k_max n_reinicios use_max_iter max_iter .PARENT.
+8    8 grasp_gvns 0.0766    16          10           no       NA       NA
 
-# 2026-12-25 18:01:53 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
-     algoritmo  alpha k_max max_iter n_reinicios
-5   grasp_gvns 0.6056     2       20          10
-7   grasp_gvns 0.3556     7       18          10
-177 grasp_gvns 0.3195    20       20          10
-# 2026-12-25 18:01:53 -03: Iteration 3 of 3
-# experimentsUsed: 1993
-# remainingBudget: 1007
-# currentBudget: 1007
-# nbConfigurations: 128
+# 2026-12-31 12:05:49 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+     algoritmo  alpha k_max n_reinicios use_max_iter max_iter
+8   grasp_gvns 0.0766    16          10           no       NA
+15  grasp_gvns 0.3891     7          10           no       NA
+22  grasp_gvns 0.2328    19          10          yes       77
+221 grasp_gvns 0.7721     8          10           no       NA
+# 2026-12-31 12:05:49 -03: Iteration 3 of 4
+# experimentsUsed: 2498
+# remainingBudget: 2502
+# currentBudget: 1251
+# nbConfigurations: 159
 # Markers:
      x No test is performed.
      c Configurations are discarded only due to capping.
@@ -118,42 +120,81 @@ Description of the best-so-far configuration:
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
 | |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-|x|          8|        128|          5|     438.3000000|        128|00:02:26|   NA|  NA|    NA|
-|x|          3|        128|          5|     522.1500000|        253|00:02:51|+1.00|1.00|0.0000|
-|x|          6|        128|          5|     995.5333333|        378|00:03:51|+0.00|0.33|0.3307|
-|x|          2|        128|          5|     1052.400000|        503|00:03:25|+0.00|0.25|0.2480|
-|=|          7|        128|          5|     1174.320000|        628|00:03:25|+0.00|0.20|0.3853|
-|=|          5|        128|          5|     1051.650000|        753|00:02:25|+0.00|0.17|0.3230|
-|=|          4|        128|          5|     1138.842857|        878|00:03:28|-0.01|0.13|0.4272|
-|=|          1|        128|          5|     1039.600000|       1003|00:02:27|-0.01|0.12|0.3736|
+|x|          8|        159|          8|     438.3000000|        159|00:05:57|   NA|  NA|    NA|
+|x|          5|        159|          8|     438.3000000|        314|00:05:48|+1.00|1.00|0.0000|
+|x|          4|        159|          8|     846.2000000|        469|00:04:40|+0.00|0.33|0.3312|
+|x|          2|        159|          8|     940.4000000|        624|00:04:40|+0.00|0.25|0.2484|
+|=|          7|        159|          8|     1084.720000|        779|00:04:41|+0.03|0.22|0.3854|
+|=|          3|        159|          8|     1004.933333|        934|00:04:59|+0.02|0.19|0.3232|
+|=|          6|        159|          8|     1138.842857|       1089|00:04:38|+0.02|0.16|0.4215|
+|=|          1|        159|          8|     1039.600000|       1244|00:06:29|+0.01|0.14|0.3693|
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-Best-so-far configuration:           5    mean value:      1039.600000
+Best-so-far configuration:           8    mean value:      1039.600000
 Description of the best-so-far configuration:
-  .ID.  algoritmo  alpha k_max max_iter n_reinicios .PARENT.
-5    5 grasp_gvns 0.6056     2       20          10       NA
+  .ID.  algoritmo  alpha k_max n_reinicios use_max_iter max_iter .PARENT.
+8    8 grasp_gvns 0.0766    16          10           no       NA       NA
 
-# 2026-12-25 18:26:16 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
-     algoritmo  alpha k_max max_iter n_reinicios
-5   grasp_gvns 0.6056     2       20          10
-7   grasp_gvns 0.3556     7       18          10
-177 grasp_gvns 0.3195    20       20          10
-# 2026-12-25 18:26:16 -03: Stopped because there is not enough budget left to race more than the minimum (3).
+# 2026-12-31 12:47:45 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+     algoritmo  alpha k_max n_reinicios use_max_iter max_iter
+8   grasp_gvns 0.0766    16          10           no       NA
+15  grasp_gvns 0.3891     7          10           no       NA
+22  grasp_gvns 0.2328    19          10          yes       77
+221 grasp_gvns 0.7721     8          10           no       NA
+# 2026-12-31 12:47:45 -03: Iteration 4 of 4
+# experimentsUsed: 3742
+# remainingBudget: 1258
+# currentBudget: 1258
+# nbConfigurations: 143
+# Markers:
+     x No test is performed.
+     c Configurations are discarded only due to capping.
+     - The test is performed and some configurations are discarded.
+     = The test is performed but no configuration is discarded.
+     ! The test is performed and configurations could be discarded but elite configurations are preserved.
+     . Alive configurations were already evaluated on this instance and nothing is discarded.
+     : All alive configurations are elite, but some need to be evaluated on this instance.
+
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+| |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+|x|          9|        143|          8|     1223.000000|        143|00:04:16|   NA|  NA|    NA|
+|x|          5|        143|          8|     830.6500000|        282|00:05:18|+1.00|1.00|0.0000|
+|x|          4|        143|          8|     1107.766667|        421|00:04:09|+0.00|0.33|0.3310|
+|x|          6|        143|          8|     1316.400000|        560|00:04:09|-0.02|0.23|0.5098|
+|=|          1|        143|          8|     1122.100000|        699|00:05:37|-0.02|0.19|0.4052|
+|=|          7|        143|          8|     1212.083333|        838|00:04:10|-0.00|0.16|0.5075|
+|=|          8|        143|          8|     1101.542857|        977|00:05:17|-0.00|0.14|0.4335|
+|=|          2|        143|          8|     1116.725000|       1116|00:04:13|-0.00|0.12|0.3783|
+|=|          3|        143|          8|     1059.977778|       1255|00:04:29|-0.00|0.11|0.3356|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+Best-so-far configuration:           8    mean value:      1059.977778
+Description of the best-so-far configuration:
+  .ID.  algoritmo  alpha k_max n_reinicios use_max_iter max_iter .PARENT.
+8    8 grasp_gvns 0.0766    16          10           no       NA       NA
+
+# 2026-12-31 13:29:29 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+     algoritmo  alpha k_max n_reinicios use_max_iter max_iter
+8   grasp_gvns 0.0766    16          10           no       NA
+15  grasp_gvns 0.3891     7          10           no       NA
+22  grasp_gvns 0.2328    19          10          yes       77
+221 grasp_gvns 0.7721     8          10           no       NA
+# 2026-12-31 13:29:29 -03: Stopped because there is not enough budget left to race more than the minimum (4).
 # You may either increase the budget or set 'minNbSurvival' to a lower value.
-# Iteration: 4
-# nbIterations: 4
-# experimentsUsed: 2996
+# Iteration: 5
+# nbIterations: 5
+# experimentsUsed: 4997
 # timeUsed: 0
-# remainingBudget: 4
-# currentBudget: 4
-# number of elites: 3
-# nbConfigurations: 3
-# Total CPU user time: 9007.428, CPU sys time: 725.929, Wall-clock time: 4647.802
-# 2026-12-25 18:26:16 -03: Starting post-selection:
-# Configurations selected: 5, 7, 177, 309.
-# Pending instances: 0, 0, 0, 0.
-# 2026-12-25 18:26:16 -03: seed: 12345
-# Configurations: 4
-# Available experiments: 4
+# remainingBudget: 3
+# currentBudget: 3
+# number of elites: 4
+# nbConfigurations: 4
+# Total CPU user time: 19225.51, CPU sys time: 1230.328, Wall-clock time: 9866.179
+# 2026-12-31 13:29:29 -03: Starting post-selection:
+# Configurations selected: 8, 15, 22.
+# Pending instances: 0, 0, 0.
+# 2026-12-31 13:29:29 -03: seed: 12345
+# Configurations: 3
+# Available experiments: 3
 # minSurvival: 1
 # Markers:
      x No test is performed.
@@ -167,39 +208,39 @@ Description of the best-so-far configuration:
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
 | |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-|.|          1|          4|          5|     344.9000000|          0|00:00:00|   NA|  NA|    NA|
-|.|          7|          4|          5|     1003.450000|          0|00:00:00|+1.00|1.00|0.0000|
-|.|          6|          4|          5|     1316.400000|          0|00:00:00|+0.00|0.33|0.2500|
-|.|          8|          4|          5|     1096.875000|          0|00:00:00|+0.00|0.25|0.1875|
-|.|          4|          4|          5|     1209.900000|          0|00:00:00|+0.25|0.40|0.2250|
-|.|          2|          4|          5|     1212.083333|          0|00:00:00|+0.20|0.33|0.2000|
-|.|          3|          4|          5|     1125.500000|          0|00:00:00|+0.17|0.29|0.1786|
-|.|          5|          4|          5|     1039.600000|          0|00:00:00|+0.14|0.25|0.1607|
-|=|          9|          4|          5|     1059.977778|          4|00:00:06|+0.12|0.22|0.1458|
+|.|          1|          3|          8|     344.9000000|          0|00:00:00|   NA|  NA|    NA|
+|.|          8|          3|          8|     391.6000000|          0|00:00:00|+1.00|1.00|0.0000|
+|.|          7|          3|          8|     815.0666667|          0|00:00:00|+1.00|1.00|0.0000|
+|.|          6|          3|          8|     1096.875000|          0|00:00:00|+1.00|1.00|0.0000|
+|.|          9|          3|          8|     1122.100000|          0|00:00:00|+1.00|1.00|0.0000|
+|.|          4|          3|          8|     1212.083333|          0|00:00:00|+1.00|1.00|0.0000|
+|.|          2|          3|          8|     1213.642857|          0|00:00:00|+1.00|1.00|0.0000|
+|.|          3|          3|          8|     1137.687500|          0|00:00:00|+1.00|1.00|0.0000|
+|.|          5|          3|          8|     1059.977778|          0|00:00:00|+1.00|1.00|0.0000|
+|=|         10|          3|          8|     988.4700000|          3|00:00:08|+1.00|1.00|0.0000|
 +-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
-Best-so-far configuration:           5    mean value:      1059.977778
+Best-so-far configuration:           8    mean value:      988.4700000
 Description of the best-so-far configuration:
-  .ID.  algoritmo  alpha k_max max_iter n_reinicios .PARENT.
-5    5 grasp_gvns 0.6056     2       20          10       NA
+  .ID.  algoritmo  alpha k_max n_reinicios use_max_iter max_iter .PARENT.
+8    8 grasp_gvns 0.0766    16          10           no       NA       NA
 
-# 2026-12-25 18:26:23 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
-     algoritmo  alpha k_max max_iter n_reinicios
-5   grasp_gvns 0.6056     2       20          10
-7   grasp_gvns 0.3556     7       18          10
-177 grasp_gvns 0.3195    20       20          10
-# Total CPU user time: 9020.553, CPU sys time: 726.922, Wall-clock time: 4654.677
+# 2026-12-31 13:29:37 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+    algoritmo  alpha k_max n_reinicios use_max_iter max_iter
+8  grasp_gvns 0.0766    16          10           no       NA
+15 grasp_gvns 0.3891     7          10           no       NA
+22 grasp_gvns 0.2328    19          10          yes       77
+# Total CPU user time: 19239.34, CPU sys time: 1231.091, Wall-clock time: 9874.824
 # Best configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
-     algoritmo  alpha k_max max_iter n_reinicios
-5   grasp_gvns 0.6056     2       20          10
-7   grasp_gvns 0.3556     7       18          10
-177 grasp_gvns 0.3195    20       20          10
+    algoritmo  alpha k_max n_reinicios use_max_iter max_iter
+8  grasp_gvns 0.0766    16          10           no       NA
+15 grasp_gvns 0.3891     7          10           no       NA
+22 grasp_gvns 0.2328    19          10          yes       77
 # Best configurations as commandlines (first number is the configuration ID; listed from best to worst according to the sum of ranks):
-5   --algoritmo grasp_gvns --alpha 0.6056 --k_max 2 --max_iter 20 --n_reinicios 10
-7   --algoritmo grasp_gvns --alpha 0.3556 --k_max 7 --max_iter 18 --n_reinicios 10
-177 --algoritmo grasp_gvns --alpha 0.3195 --k_max 20 --max_iter 20 --n_reinicios 10
+8  --algoritmo grasp_gvns --alpha 0.0766 --k_max 16 --n_reinicios 10 --use_max_iter no
+15 --algoritmo grasp_gvns --alpha 0.3891 --k_max 7 --n_reinicios 10 --use_max_iter no
+22 --algoritmo grasp_gvns --alpha 0.2328 --k_max 19 --n_reinicios 10 --use_max_iter yes --max_iter 77
 
 
 # Testing of elite configurations: 1 
 # Testing iteration configurations: FALSE 
-# 2026-12-25 18:26:23 -03: No test instances, skip testing
-(.venv) ╭─samuelmorais ~/ufrn/tcc/G-G-PCV/src ‹refact/consertar-grasp-g
+# 2026-12-31 13:29:37 -03: No test instances, skip testing

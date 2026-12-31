@@ -37,6 +37,8 @@ def build_parser() -> argparse.ArgumentParser:
     # GVNS / GRASP-GVNS / GRASP
     parser.add_argument("--k_max", type=int, default=None)
     parser.add_argument("--max_iter", type=int, default=None)
+    parser.add_argument("--use_max_iter", choices=("no", "yes"), default=None)
+    parser.add_argument("--max_iter_gvns", type=int, default=None)
     parser.add_argument("--n_reinicios", type=int, default=None)
     parser.add_argument("--alpha", type=float, default=None)
     parser.add_argument("--alpha_mean", type=float, default=None)
@@ -58,10 +60,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 PARAMETROS_OBRIGATORIOS = {
-    "grasp_gvns": ("alpha", "k_max", "max_iter", "n_reinicios"),
+    "grasp_gvns": ("alpha", "k_max", "use_max_iter", "n_reinicios"),
     "gvns": (
         "alpha",
         "k_max",
+        "use_max_iter",
     ),
     "grasp_alpha": ("alpha",),
     "grasp_mean": (),
@@ -92,25 +95,40 @@ def validar_parametros(args: argparse.Namespace) -> None:
         )
         sys.exit(1)
 
+    conditional_max_iter = {
+        "gvns": ("max_iter_gvns", "--max_iter_gvns"),
+        "grasp_gvns": ("max_iter", "--max_iter"),
+    }
+    if args.algoritmo in conditional_max_iter and args.use_max_iter == "yes":
+        attr, flag = conditional_max_iter[args.algoritmo]
+        if getattr(args, attr) is None:
+            print(
+                f"Erro: '{flag}' é obrigatório para '{args.algoritmo}' quando '--use_max_iter yes'.",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+
 
 def executar_algoritmo(args: argparse.Namespace, grafo_df, seed: int) -> float:
     grafo_np = grafo_df.to_numpy()
     heuristicas_bl = [swap, shift, inversao]
 
     if args.algoritmo == "grasp_gvns":
+        max_iter = args.max_iter if args.use_max_iter == "yes" else None
         _, custo = grasp_gvns(
             grafo_np=grafo_np,
             seed=seed,
             alpha=args.alpha,
             k_max=args.k_max,
             n_reinicios=args.n_reinicios,
-            max_iter_sem_melhoria=args.max_iter,
+            max_iter_sem_melhoria=max_iter,
             n_avaliacoes=N_AVALIACOES,
             verbose=False,
         )
         return float(custo)
 
     if args.algoritmo == "gvns":
+        max_iter = args.max_iter_gvns if args.use_max_iter == "yes" else None
         _, custo = gvns(
             alpha=args.alpha,
             buscas_locais_perturbacao=[swap_random, shift_random, inversao_random],
@@ -119,7 +137,7 @@ def executar_algoritmo(args: argparse.Namespace, grafo_df, seed: int) -> float:
             grafo_np=grafo_np,
             seed=seed,
             k_max=args.k_max,
-            max_iter_sem_melhoria=args.max_iter,
+            max_iter_sem_melhoria=max_iter,
             n_avaliacoes=N_AVALIACOES,
             verbose=False,
         )
