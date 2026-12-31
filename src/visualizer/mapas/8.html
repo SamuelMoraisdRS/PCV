@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_5da1b26ba08f47d1dfc6334565ba5c8e {
+                    position: relative;
+                    width: 100.0vw;
+                    height: 100.0vh;
+
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>/*
+ * Glyphicons Halflings -- the icon font used by folium's default Awesome Markers
+ * (Icon(prefix="glyphicon")). Extracted from Bootstrap 3's glyphicon rules only.
+ *
+ * folium previously loaded netdna's bootstrap-glyphicons.css, which despite its
+ * name ships a full Bootstrap-3 base stylesheet (normalize reset + global `body`
+ * rules) that leaked onto the host page (GH-1820). This file provides just the
+ * @font-face and .glyphicon/.glyphicon-* rules needed for the markers, with no
+ * page-wide side effects. Font files are served from jsDelivr.
+ */
+@font-face{font-family:'Glyphicons Halflings';src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot');src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot?#iefix') format('embedded-opentype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.woff') format('woff'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.ttf') format('truetype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.svg#glyphicons-halflingsregular') format('svg');}.glyphicon{position:relative;top:1px;display:inline-block;font-family:'Glyphicons Halflings';font-style:normal;font-weight:normal;line-height:1;-webkit-font-smoothing:antialiased;}
+.glyphicon-asterisk:before{content:"\2a";}
+.glyphicon-plus:before{content:"\2b";}
+.glyphicon-euro:before{content:"\20ac";}
+.glyphicon-minus:before{content:"\2212";}
+.glyphicon-cloud:before{content:"\2601";}
+.glyphicon-envelope:before{content:"\2709";}
+.glyphicon-pencil:before{content:"\270f";}
+.glyphicon-glass:before{content:"\e001";}
+.glyphicon-music:before{content:"\e002";}
+.glyphicon-search:before{content:"\e003";}
+.glyphicon-heart:before{content:"\e005";}
+.glyphicon-star:before{content:"\e006";}
+.glyphicon-star-empty:before{content:"\e007";}
+.glyphicon-user:before{content:"\e008";}
+.glyphicon-film:before{content:"\e009";}
+.glyphicon-th-large:before{content:"\e010";}
+.glyphicon-th:before{content:"\e011";}
+.glyphicon-th-list:before{content:"\e012";}
+.glyphicon-ok:before{content:"\e013";}
+.glyphicon-remove:before{content:"\e014";}
+.glyphicon-zoom-in:before{content:"\e015";}
+.glyphicon-zoom-out:before{content:"\e016";}
+.glyphicon-off:before{content:"\e017";}
+.glyphicon-signal:before{content:"\e018";}
+.glyphicon-cog:before{content:"\e019";}
+.glyphicon-trash:before{content:"\e020";}
+.glyphicon-home:before{content:"\e021";}
+.glyphicon-file:before{content:"\e022";}
+.glyphicon-time:before{content:"\e023";}
+.glyphicon-road:before{content:"\e024";}
+.glyphicon-download-alt:before{content:"\e025";}
+.glyphicon-download:before{content:"\e026";}
+.glyphicon-upload:before{content:"\e027";}
+.glyphicon-inbox:before{content:"\e028";}
+.glyphicon-play-circle:before{content:"\e029";}
+.glyphicon-repeat:before{content:"\e030";}
+.glyphicon-refresh:before{content:"\e031";}
+.glyphicon-list-alt:before{content:"\e032";}
+.glyphicon-flag:before{content:"\e034";}
+.glyphicon-headphones:before{content:"\e035";}
+.glyphicon-volume-off:before{content:"\e036";}
+.glyphicon-volume-down:before{content:"\e037";}
+.glyphicon-volume-up:before{content:"\e038";}
+.glyphicon-qrcode:before{content:"\e039";}
+.glyphicon-barcode:before{content:"\e040";}
+.glyphicon-tag:before{content:"\e041";}
+.glyphicon-tags:before{content:"\e042";}
+.glyphicon-book:before{content:"\e043";}
+.glyphicon-print:before{content:"\e045";}
+.glyphicon-font:before{content:"\e047";}
+.glyphicon-bold:before{content:"\e048";}
+.glyphicon-italic:before{content:"\e049";}
+.glyphicon-text-height:before{content:"\e050";}
+.glyphicon-text-width:before{content:"\e051";}
+.glyphicon-align-left:before{content:"\e052";}
+.glyphicon-align-center:before{content:"\e053";}
+.glyphicon-align-right:before{content:"\e054";}
+.glyphicon-align-justify:before{content:"\e055";}
+.glyphicon-list:before{content:"\e056";}
+.glyphicon-indent-left:before{content:"\e057";}
+.glyphicon-indent-right:before{content:"\e058";}
+.glyphicon-facetime-video:before{content:"\e059";}
+.glyphicon-picture:before{content:"\e060";}
+.glyphicon-map-marker:before{content:"\e062";}
+.glyphicon-adjust:before{content:"\e063";}
+.glyphicon-tint:before{content:"\e064";}
+.glyphicon-edit:before{content:"\e065";}
+.glyphicon-share:before{content:"\e066";}
+.glyphicon-check:before{content:"\e067";}
+.glyphicon-move:before{content:"\e068";}
+.glyphicon-step-backward:before{content:"\e069";}
+.glyphicon-fast-backward:before{content:"\e070";}
+.glyphicon-backward:before{content:"\e071";}
+.glyphicon-play:before{content:"\e072";}
+.glyphicon-pause:before{content:"\e073";}
+.glyphicon-stop:before{content:"\e074";}
+.glyphicon-forward:before{content:"\e075";}
+.glyphicon-fast-forward:before{content:"\e076";}
+.glyphicon-step-forward:before{content:"\e077";}
+.glyphicon-eject:before{content:"\e078";}
+.glyphicon-chevron-left:before{content:"\e079";}
+.glyphicon-chevron-right:before{content:"\e080";}
+.glyphicon-plus-sign:before{content:"\e081";}
+.glyphicon-minus-sign:before{content:"\e082";}
+.glyphicon-remove-sign:before{content:"\e083";}
+.glyphicon-ok-sign:before{content:"\e084";}
+.glyphicon-question-sign:before{content:"\e085";}
+.glyphicon-info-sign:before{content:"\e086";}
+.glyphicon-screenshot:before{content:"\e087";}
+.glyphicon-remove-circle:before{content:"\e088";}
+.glyphicon-ok-circle:before{content:"\e089";}
+.glyphicon-ban-circle:before{content:"\e090";}
+.glyphicon-arrow-left:before{content:"\e091";}
+.glyphicon-arrow-right:before{content:"\e092";}
+.glyphicon-arrow-up:before{content:"\e093";}
+.glyphicon-arrow-down:before{content:"\e094";}
+.glyphicon-share-alt:before{content:"\e095";}
+.glyphicon-resize-full:before{content:"\e096";}
+.glyphicon-resize-small:before{content:"\e097";}
+.glyphicon-exclamation-sign:before{content:"\e101";}
+.glyphicon-gift:before{content:"\e102";}
+.glyphicon-leaf:before{content:"\e103";}
+.glyphicon-eye-open:before{content:"\e105";}
+.glyphicon-eye-close:before{content:"\e106";}
+.glyphicon-warning-sign:before{content:"\e107";}
+.glyphicon-plane:before{content:"\e108";}
+.glyphicon-random:before{content:"\e110";}
+.glyphicon-comment:before{content:"\e111";}
+.glyphicon-magnet:before{content:"\e112";}
+.glyphicon-chevron-up:before{content:"\e113";}
+.glyphicon-chevron-down:before{content:"\e114";}
+.glyphicon-retweet:before{content:"\e115";}
+.glyphicon-shopping-cart:before{content:"\e116";}
+.glyphicon-folder-close:before{content:"\e117";}
+.glyphicon-folder-open:before{content:"\e118";}
+.glyphicon-resize-vertical:before{content:"\e119";}
+.glyphicon-resize-horizontal:before{content:"\e120";}
+.glyphicon-hdd:before{content:"\e121";}
+.glyphicon-bullhorn:before{content:"\e122";}
+.glyphicon-certificate:before{content:"\e124";}
+.glyphicon-thumbs-up:before{content:"\e125";}
+.glyphicon-thumbs-down:before{content:"\e126";}
+.glyphicon-hand-right:before{content:"\e127";}
+.glyphicon-hand-left:before{content:"\e128";}
+.glyphicon-hand-up:before{content:"\e129";}
+.glyphicon-hand-down:before{content:"\e130";}
+.glyphicon-circle-arrow-right:before{content:"\e131";}
+.glyphicon-circle-arrow-left:before{content:"\e132";}
+.glyphicon-circle-arrow-up:before{content:"\e133";}
+.glyphicon-circle-arrow-down:before{content:"\e134";}
+.glyphicon-globe:before{content:"\e135";}
+.glyphicon-tasks:before{content:"\e137";}
+.glyphicon-filter:before{content:"\e138";}
+.glyphicon-fullscreen:before{content:"\e140";}
+.glyphicon-dashboard:before{content:"\e141";}
+.glyphicon-heart-empty:before{content:"\e143";}
+.glyphicon-link:before{content:"\e144";}
+.glyphicon-phone:before{content:"\e145";}
+.glyphicon-usd:before{content:"\e148";}
+.glyphicon-gbp:before{content:"\e149";}
+.glyphicon-sort:before{content:"\e150";}
+.glyphicon-sort-by-alphabet:before{content:"\e151";}
+.glyphicon-sort-by-alphabet-alt:before{content:"\e152";}
+.glyphicon-sort-by-order:before{content:"\e153";}
+.glyphicon-sort-by-order-alt:before{content:"\e154";}
+.glyphicon-sort-by-attributes:before{content:"\e155";}
+.glyphicon-sort-by-attributes-alt:before{content:"\e156";}
+.glyphicon-unchecked:before{content:"\e157";}
+.glyphicon-expand:before{content:"\e158";}
+.glyphicon-collapse-down:before{content:"\e159";}
+.glyphicon-collapse-up:before{content:"\e160";}
+.glyphicon-log-in:before{content:"\e161";}
+.glyphicon-flash:before{content:"\e162";}
+.glyphicon-log-out:before{content:"\e163";}
+.glyphicon-new-window:before{content:"\e164";}
+.glyphicon-record:before{content:"\e165";}
+.glyphicon-save:before{content:"\e166";}
+.glyphicon-open:before{content:"\e167";}
+.glyphicon-saved:before{content:"\e168";}
+.glyphicon-import:before{content:"\e169";}
+.glyphicon-export:before{content:"\e170";}
+.glyphicon-send:before{content:"\e171";}
+.glyphicon-floppy-disk:before{content:"\e172";}
+.glyphicon-floppy-saved:before{content:"\e173";}
+.glyphicon-floppy-remove:before{content:"\e174";}
+.glyphicon-floppy-save:before{content:"\e175";}
+.glyphicon-floppy-open:before{content:"\e176";}
+.glyphicon-credit-card:before{content:"\e177";}
+.glyphicon-transfer:before{content:"\e178";}
+.glyphicon-cutlery:before{content:"\e179";}
+.glyphicon-header:before{content:"\e180";}
+.glyphicon-compressed:before{content:"\e181";}
+.glyphicon-earphone:before{content:"\e182";}
+.glyphicon-phone-alt:before{content:"\e183";}
+.glyphicon-tower:before{content:"\e184";}
+.glyphicon-stats:before{content:"\e185";}
+.glyphicon-sd-video:before{content:"\e186";}
+.glyphicon-hd-video:before{content:"\e187";}
+.glyphicon-subtitles:before{content:"\e188";}
+.glyphicon-sound-stereo:before{content:"\e189";}
+.glyphicon-sound-dolby:before{content:"\e190";}
+.glyphicon-sound-5-1:before{content:"\e191";}
+.glyphicon-sound-6-1:before{content:"\e192";}
+.glyphicon-sound-7-1:before{content:"\e193";}
+.glyphicon-copyright-mark:before{content:"\e194";}
+.glyphicon-registration-mark:before{content:"\e195";}
+.glyphicon-cloud-download:before{content:"\e197";}
+.glyphicon-cloud-upload:before{content:"\e198";}
+.glyphicon-tree-conifer:before{content:"\e199";}
+.glyphicon-tree-deciduous:before{content:"\e200";}
+.glyphicon-briefcase:before{content:"\1f4bc";}
+.glyphicon-calendar:before{content:"\1f4c5";}
+.glyphicon-pushpin:before{content:"\1f4cc";}
+.glyphicon-paperclip:before{content:"\1f4ce";}
+.glyphicon-camera:before{content:"\1f4f7";}
+.glyphicon-lock:before{content:"\1f512";}
+.glyphicon-bell:before{content:"\1f514";}
+.glyphicon-bookmark:before{content:"\1f516";}
+.glyphicon-fire:before{content:"\1f525";}
+.glyphicon-wrench:before{content:"\1f527";}
+</style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+</head>
+<body>
+    
+    
+    <div style="
+        position: fixed;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9999;
+        background-color: rgba(255, 255, 255, 0.92);
+        padding: 8px 18px;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        font-family: Arial, sans-serif;
+        font-size: 16px;
+        font-weight: bold;
+        color: #1e293b;
+    ">
+        Problema: 8
+    </div>
+    
+    
+            <div class="folium-map" id="map_5da1b26ba08f47d1dfc6334565ba5c8e" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_5da1b26ba08f47d1dfc6334565ba5c8e = L.map(
+                "map_5da1b26ba08f47d1dfc6334565ba5c8e",
+                {
+                    center: [-5.85, -36.5],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 7,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_0a7bc99b46556e349aee8aaffe40d5dd = L.tileLayer(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+                {
+  "minZoom": 0,
+  "maxZoom": 18,
+  "maxNativeZoom": 18,
+  "noWrap": false,
+  "attribution": "Tiles \u0026copy; Esri \u0026mdash; Source: Esri, DeLorme, NAVTEQ, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, Esri China (Hong Kong), Esri (Thailand), TomTom, 2012",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_0a7bc99b46556e349aee8aaffe40d5dd.addTo(map_5da1b26ba08f47d1dfc6334565ba5c8e);
+        
+    
+            var poly_line_5c4af00ae140391abdee155357651ebf = L.polyline(
+                [[-5.6666344, -36.6009064], [-5.8022027, -36.8835945], [-5.1904332, -37.3443872], [-5.5836471, -36.9139421], [-5.6374673, -36.8713272], [-5.5001998, -36.5062716], [-5.5218651, -36.3850166], [-5.7014079, -36.246219], [-5.805398, -35.2080905], [-6.0343518, -37.0186249], [-5.9468972, -36.6502541], [-5.6972558, -36.5316864], [-5.6666344, -36.6009064]],
+                {
+  "stroke": true,
+  "color": "#1d4ed8",
+  "weight": 4,
+  "opacity": 0.85,
+  "lineCap": "round",
+  "lineJoin": "round",
+  "dashArray": null,
+  "dashOffset": null,
+  "fill": false,
+  "fillColor": "#1d4ed8",
+  "fillOpacity": 0.2,
+  "fillRule": "evenodd",
+  "bubblingMouseEvents": true,
+  "smoothFactor": 1.0,
+  "noClip": false,
+}
+            ).addTo(map_5da1b26ba08f47d1dfc6334565ba5c8e);
+        
+    
+            poly_line_5c4af00ae140391abdee155357651ebf.bindTooltip(
+                `<div>
+                     Caminho percorrido
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_49a10a5e26cb3ce383ae42b0eaf86cc8 = L.marker(
+                [-5.6666344, -36.6009064],
+                {
+}
+            ).addTo(map_5da1b26ba08f47d1dfc6334565ba5c8e);
+        
+    
+            var icon_da7a04dbc537d41ae08f1bac7c96790e = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "green",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_60da8118d590396b17ff080538b0cd20 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_ddd83f776d0d752fc6bf8eee12f91d74 = $(`<div id="html_ddd83f776d0d752fc6bf8eee12f91d74" style="width: 100.0%; height: 100.0%;"><b>Passo 1</b> — Ref 1: Angicos</div>`)[0];
+            
+                popup_60da8118d590396b17ff080538b0cd20.setContent(html_ddd83f776d0d752fc6bf8eee12f91d74);
+            
+        
+        
+        
+
+        marker_49a10a5e26cb3ce383ae42b0eaf86cc8.bindPopup(popup_60da8118d590396b17ff080538b0cd20)
+        ;
+
+        
+        
+        
+    
+    
+            marker_49a10a5e26cb3ce383ae42b0eaf86cc8.bindTooltip(
+                `<div>
+                     1. Angicos (1)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_49a10a5e26cb3ce383ae42b0eaf86cc8.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_49a10a5e26cb3ce383ae42b0eaf86cc8.setIcon(icon_da7a04dbc537d41ae08f1bac7c96790e);
+            
+    
+            var marker_2953a025fea695edd8d6cac12453b159 = L.marker(
+                [-5.8022027, -36.8835945],
+                {
+}
+            ).addTo(map_5da1b26ba08f47d1dfc6334565ba5c8e);
+        
+    
+            var icon_8a7acb3ce516d7a13082ef3ee27fb237 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_37fa264ce6d026c4e62d59f4e2ffaf8f = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_631041ff6cc8d1d90d9d470f83e23e75 = $(`<div id="html_631041ff6cc8d1d90d9d470f83e23e75" style="width: 100.0%; height: 100.0%;"><b>Passo 2</b> — Ref 2: São Rafael</div>`)[0];
+            
+                popup_37fa264ce6d026c4e62d59f4e2ffaf8f.setContent(html_631041ff6cc8d1d90d9d470f83e23e75);
+            
+        
+        
+        
+
+        marker_2953a025fea695edd8d6cac12453b159.bindPopup(popup_37fa264ce6d026c4e62d59f4e2ffaf8f)
+        ;
+
+        
+        
+        
+    
+    
+            marker_2953a025fea695edd8d6cac12453b159.bindTooltip(
+                `<div>
+                     2. São Rafael (2)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_2953a025fea695edd8d6cac12453b159.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_2953a025fea695edd8d6cac12453b159.setIcon(icon_8a7acb3ce516d7a13082ef3ee27fb237);
+            
+    
+            var marker_f7ccdf4778773d9e215999d4a95e146d = L.marker(
+                [-5.1904332, -37.3443872],
+                {
+}
+            ).addTo(map_5da1b26ba08f47d1dfc6334565ba5c8e);
+        
+    
+            var icon_553aad478dc607f707d4a0cd84ac9b4a = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_2af7ab986ab6ffaaa834f690c012aae0 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_92625e7c223c9416f2610e8ea9b3138f = $(`<div id="html_92625e7c223c9416f2610e8ea9b3138f" style="width: 100.0%; height: 100.0%;"><b>Passo 3</b> — Ref 6: Mossoró</div>`)[0];
+            
+                popup_2af7ab986ab6ffaaa834f690c012aae0.setContent(html_92625e7c223c9416f2610e8ea9b3138f);
+            
+        
+        
+        
+
+        marker_f7ccdf4778773d9e215999d4a95e146d.bindPopup(popup_2af7ab986ab6ffaaa834f690c012aae0)
+        ;
+
+        
+        
+        
+    
+    
+            marker_f7ccdf4778773d9e215999d4a95e146d.bindTooltip(
+                `<div>
+                     3. Mossoró (6)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_f7ccdf4778773d9e215999d4a95e146d.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_f7ccdf4778773d9e215999d4a95e146d.setIcon(icon_553aad478dc607f707d4a0cd84ac9b4a);
+            
+    
+            var marker_19f1963083cd3bd22d670fae56205458 = L.marker(
+                [-5.5836471, -36.9139421],
+                {
+}
+            ).addTo(map_5da1b26ba08f47d1dfc6334565ba5c8e);
+        
+    
+            var icon_84f18f92cba73ccbe206f808f72c3e95 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_08e75d8aaff39538a2150aa26972971b = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_f48681334ad201139014e5c25534c8c4 = $(`<div id="html_f48681334ad201139014e5c25534c8c4" style="width: 100.0%; height: 100.0%;"><b>Passo 4</b> — Ref 4: Assú</div>`)[0];
+            
+                popup_08e75d8aaff39538a2150aa26972971b.setContent(html_f48681334ad201139014e5c25534c8c4);
+            
+        
+        
+        
+
+        marker_19f1963083cd3bd22d670fae56205458.bindPopup(popup_08e75d8aaff39538a2150aa26972971b)
+        ;
+
+        
+        
+        
+    
+    
+            marker_19f1963083cd3bd22d670fae56205458.bindTooltip(
+                `<div>
+                     4. Assú (4)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_19f1963083cd3bd22d670fae56205458.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_19f1963083cd3bd22d670fae56205458.setIcon(icon_84f18f92cba73ccbe206f808f72c3e95);
+            
+    
+            var marker_b39cec0ed2be6f7d38855b29b6b2edcc = L.marker(
+                [-5.6374673, -36.8713272],
+                {
+}
+            ).addTo(map_5da1b26ba08f47d1dfc6334565ba5c8e);
+        
+    
+            var icon_1c101522da355a97855195517ec3181f = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_2a2719260a1de1b6283d668f8ee49edb = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_0b7c2d9efee570456720af99c53e7acc = $(`<div id="html_0b7c2d9efee570456720af99c53e7acc" style="width: 100.0%; height: 100.0%;"><b>Passo 5</b> — Ref 3: Itajá</div>`)[0];
+            
+                popup_2a2719260a1de1b6283d668f8ee49edb.setContent(html_0b7c2d9efee570456720af99c53e7acc);
+            
+        
+        
+        
+
+        marker_b39cec0ed2be6f7d38855b29b6b2edcc.bindPopup(popup_2a2719260a1de1b6283d668f8ee49edb)
+        ;
+
+        
+        
+        
+    
+    
+            marker_b39cec0ed2be6f7d38855b29b6b2edcc.bindTooltip(
+                `<div>
+                     5. Itajá (3)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_b39cec0ed2be6f7d38855b29b6b2edcc.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_b39cec0ed2be6f7d38855b29b6b2edcc.setIcon(icon_1c101522da355a97855195517ec3181f);
+            
+    
+            var marker_9770859712e300674e4a2390128a1749 = L.marker(
+                [-5.5001998, -36.5062716],
+                {
+}
+            ).addTo(map_5da1b26ba08f47d1dfc6334565ba5c8e);
+        
+    
+            var icon_f728e58613c8bef978750cfcdeae2bf4 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_0fa3f824f5b2cfdf6183311b354394f2 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_49dab857cb434565b336aadc15b24d4f = $(`<div id="html_49dab857cb434565b336aadc15b24d4f" style="width: 100.0%; height: 100.0%;"><b>Passo 6</b> — Ref 8: Afonso Bezerra</div>`)[0];
+            
+                popup_0fa3f824f5b2cfdf6183311b354394f2.setContent(html_49dab857cb434565b336aadc15b24d4f);
+            
+        
+        
+        
+
+        marker_9770859712e300674e4a2390128a1749.bindPopup(popup_0fa3f824f5b2cfdf6183311b354394f2)
+        ;
+
+        
+        
+        
+    
+    
+            marker_9770859712e300674e4a2390128a1749.bindTooltip(
+                `<div>
+                     6. Afonso Bezerra (8)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_9770859712e300674e4a2390128a1749.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_9770859712e300674e4a2390128a1749.setIcon(icon_f728e58613c8bef978750cfcdeae2bf4);
+            
+    
+            var marker_f9f3f4d2539e3b8dd3cf918d0556d5b0 = L.marker(
+                [-5.5218651, -36.3850166],
+                {
+}
+            ).addTo(map_5da1b26ba08f47d1dfc6334565ba5c8e);
+        
+    
+            var icon_1c195f2f04666720dd6db08e772b0181 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_b60f9d529bda6c1c8183daf8ea0e2d23 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_0cfc4f384a9fefde10ac65035b718272 = $(`<div id="html_0cfc4f384a9fefde10ac65035b718272" style="width: 100.0%; height: 100.0%;"><b>Passo 7</b> — Ref 9: Pedro Avelino</div>`)[0];
+            
+                popup_b60f9d529bda6c1c8183daf8ea0e2d23.setContent(html_0cfc4f384a9fefde10ac65035b718272);
+            
+        
+        
+        
+
+        marker_f9f3f4d2539e3b8dd3cf918d0556d5b0.bindPopup(popup_b60f9d529bda6c1c8183daf8ea0e2d23)
+        ;
+
+        
+        
+        
+    
+    
+            marker_f9f3f4d2539e3b8dd3cf918d0556d5b0.bindTooltip(
+                `<div>
+                     7. Pedro Avelino (9)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_f9f3f4d2539e3b8dd3cf918d0556d5b0.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_f9f3f4d2539e3b8dd3cf918d0556d5b0.setIcon(icon_1c195f2f04666720dd6db08e772b0181);
+            
+    
+            var marker_d80f790d01d0cc22ae28de647e1115fe = L.marker(
+                [-5.7014079, -36.246219],
+                {
+}
+            ).addTo(map_5da1b26ba08f47d1dfc6334565ba5c8e);
+        
+    
+            var icon_764168d1222221dafe5636c49af92db1 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_bfe86650dba4b864a01d4af105a6ad99 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_97baff6d4150658462d5d3ef83ce1684 = $(`<div id="html_97baff6d4150658462d5d3ef83ce1684" style="width: 100.0%; height: 100.0%;"><b>Passo 8</b> — Ref 12: Lajes</div>`)[0];
+            
+                popup_bfe86650dba4b864a01d4af105a6ad99.setContent(html_97baff6d4150658462d5d3ef83ce1684);
+            
+        
+        
+        
+
+        marker_d80f790d01d0cc22ae28de647e1115fe.bindPopup(popup_bfe86650dba4b864a01d4af105a6ad99)
+        ;
+
+        
+        
+        
+    
+    
+            marker_d80f790d01d0cc22ae28de647e1115fe.bindTooltip(
+                `<div>
+                     8. Lajes (12)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_d80f790d01d0cc22ae28de647e1115fe.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_d80f790d01d0cc22ae28de647e1115fe.setIcon(icon_764168d1222221dafe5636c49af92db1);
+            
+    
+            var marker_8270ddbb9996b0377e16d3e128fa21f5 = L.marker(
+                [-5.805398, -35.2080905],
+                {
+}
+            ).addTo(map_5da1b26ba08f47d1dfc6334565ba5c8e);
+        
+    
+            var icon_9ed05c46fdf654a0bd5307900e0ece10 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_420fe88ffbcbee819fbbc0bc112acd74 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_ad15adff709f1589563a007b55403f1f = $(`<div id="html_ad15adff709f1589563a007b55403f1f" style="width: 100.0%; height: 100.0%;"><b>Passo 9</b> — Ref 7: Natal</div>`)[0];
+            
+                popup_420fe88ffbcbee819fbbc0bc112acd74.setContent(html_ad15adff709f1589563a007b55403f1f);
+            
+        
+        
+        
+
+        marker_8270ddbb9996b0377e16d3e128fa21f5.bindPopup(popup_420fe88ffbcbee819fbbc0bc112acd74)
+        ;
+
+        
+        
+        
+    
+    
+            marker_8270ddbb9996b0377e16d3e128fa21f5.bindTooltip(
+                `<div>
+                     9. Natal (7)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_8270ddbb9996b0377e16d3e128fa21f5.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_8270ddbb9996b0377e16d3e128fa21f5.setIcon(icon_9ed05c46fdf654a0bd5307900e0ece10);
+            
+    
+            var marker_71b99194400b18d25fe0dc744e83bf90 = L.marker(
+                [-6.0343518, -37.0186249],
+                {
+}
+            ).addTo(map_5da1b26ba08f47d1dfc6334565ba5c8e);
+        
+    
+            var icon_cfdbcbf8385d828ba0f53882ffe63db4 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_09c75e50db6360f65ac9055a56543935 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_936d69ddc10f3b587d202bd3f10c8c28 = $(`<div id="html_936d69ddc10f3b587d202bd3f10c8c28" style="width: 100.0%; height: 100.0%;"><b>Passo 10</b> — Ref 5: Jucurutu</div>`)[0];
+            
+                popup_09c75e50db6360f65ac9055a56543935.setContent(html_936d69ddc10f3b587d202bd3f10c8c28);
+            
+        
+        
+        
+
+        marker_71b99194400b18d25fe0dc744e83bf90.bindPopup(popup_09c75e50db6360f65ac9055a56543935)
+        ;
+
+        
+        
+        
+    
+    
+            marker_71b99194400b18d25fe0dc744e83bf90.bindTooltip(
+                `<div>
+                     10. Jucurutu (5)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_71b99194400b18d25fe0dc744e83bf90.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_71b99194400b18d25fe0dc744e83bf90.setIcon(icon_cfdbcbf8385d828ba0f53882ffe63db4);
+            
+    
+            var marker_f8977fa4bd6f186a07aff1a404d43074 = L.marker(
+                [-5.9468972, -36.6502541],
+                {
+}
+            ).addTo(map_5da1b26ba08f47d1dfc6334565ba5c8e);
+        
+    
+            var icon_74e8085a8d467c7119cca9d676afa72c = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_2723bf389c587949c225b110aff2ce6e = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_4c2af30248121fdc41a093d5eae6b568 = $(`<div id="html_4c2af30248121fdc41a093d5eae6b568" style="width: 100.0%; height: 100.0%;"><b>Passo 11</b> — Ref 11: Santana do Matos</div>`)[0];
+            
+                popup_2723bf389c587949c225b110aff2ce6e.setContent(html_4c2af30248121fdc41a093d5eae6b568);
+            
+        
+        
+        
+
+        marker_f8977fa4bd6f186a07aff1a404d43074.bindPopup(popup_2723bf389c587949c225b110aff2ce6e)
+        ;
+
+        
+        
+        
+    
+    
+            marker_f8977fa4bd6f186a07aff1a404d43074.bindTooltip(
+                `<div>
+                     11. Santana do Matos (11)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_f8977fa4bd6f186a07aff1a404d43074.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_f8977fa4bd6f186a07aff1a404d43074.setIcon(icon_74e8085a8d467c7119cca9d676afa72c);
+            
+    
+            var marker_eb197fa073715bad72e13f7522db85a7 = L.marker(
+                [-5.6972558, -36.5316864],
+                {
+}
+            ).addTo(map_5da1b26ba08f47d1dfc6334565ba5c8e);
+        
+    
+            var icon_d3ba395003a66f47c9030f6399bb4c90 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_f23fa48b600d4d2bac81ebe51e2d982d = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_10e761d508bf3d1b87b842f9799debfd = $(`<div id="html_10e761d508bf3d1b87b842f9799debfd" style="width: 100.0%; height: 100.0%;"><b>Passo 12</b> — Ref 10: Fernando Pedroza</div>`)[0];
+            
+                popup_f23fa48b600d4d2bac81ebe51e2d982d.setContent(html_10e761d508bf3d1b87b842f9799debfd);
+            
+        
+        
+        
+
+        marker_eb197fa073715bad72e13f7522db85a7.bindPopup(popup_f23fa48b600d4d2bac81ebe51e2d982d)
+        ;
+
+        
+        
+        
+    
+    
+            marker_eb197fa073715bad72e13f7522db85a7.bindTooltip(
+                `<div>
+                     12. Fernando Pedroza (10)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_eb197fa073715bad72e13f7522db85a7.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_eb197fa073715bad72e13f7522db85a7.setIcon(icon_d3ba395003a66f47c9030f6399bb4c90);
+            
+    
+            var marker_26209178ff969316c3c964a49f39fbed = L.marker(
+                [-5.6666344, -36.6009064],
+                {
+}
+            ).addTo(map_5da1b26ba08f47d1dfc6334565ba5c8e);
+        
+    
+            var icon_57068489a1e865664785fa28cc650d85 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_1baea4ff54fc713008e72b79b952e56d = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_8e8e34931ca522794ce24d47c5432a99 = $(`<div id="html_8e8e34931ca522794ce24d47c5432a99" style="width: 100.0%; height: 100.0%;"><b>Passo 13</b> — Ref 1: Angicos</div>`)[0];
+            
+                popup_1baea4ff54fc713008e72b79b952e56d.setContent(html_8e8e34931ca522794ce24d47c5432a99);
+            
+        
+        
+        
+
+        marker_26209178ff969316c3c964a49f39fbed.bindPopup(popup_1baea4ff54fc713008e72b79b952e56d)
+        ;
+
+        
+        
+        
+    
+    
+            marker_26209178ff969316c3c964a49f39fbed.bindTooltip(
+                `<div>
+                     13. Angicos (1)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_26209178ff969316c3c964a49f39fbed.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_26209178ff969316c3c964a49f39fbed.setIcon(icon_57068489a1e865664785fa28cc650d85);
+            
+</script>
+</html>
