@@ -2,3 +2,5 @@
 algoritmo  "--algoritmo "  c  (gvns)
 alpha      "--alpha "      r  (0.00, 1.00)
 k_max      "--k_max "      i  (1, 20)
+use_max_iter          "--use_max_iter "          c  (no, yes)
+max_iter_gvns "--max_iter_gvns " i  (1, 100) | use_max_iter == "yes"
