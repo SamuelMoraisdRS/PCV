@@ -1,0 +1,112 @@
+Upper bound: 0.9780769230769231
+alpha usado para gerar a população: 0.8062437314708275
+número de tentativas: 1003
+Upper bound: 0.9786538461538462
+alpha usado para gerar a população: 0.7993889436129225
+número de tentativas: 1004
+Upper bound: 0.9792307692307692
+alpha usado para gerar a população: 0.8590771021723188
+número de tentativas: 1005
+Upper bound: 0.9798076923076923
+alpha usado para gerar a população: 0.541501198155282
+número de tentativas: 1006
+Upper bound: 0.9803846153846154
+alpha usado para gerar a população: 0.631121094111529
+número de tentativas: 1007
+Upper bound: 0.9809615384615384
+alpha usado para gerar a população: 0.5904605414241998
+número de tentativas: 1008
+Upper bound: 0.9815384615384616
+alpha usado para gerar a população: 0.349211695606635
+número de tentativas: 1009
+Upper bound: 0.9821153846153846
+alpha usado para gerar a população: 0.26853664236223984
+número de tentativas: 1010
+Upper bound: 0.9826923076923076
+alpha usado para gerar a população: 0.2019249464871154
+número de tentativas: 1011
+Upper bound: 0.9832692307692308
+alpha usado para gerar a população: 0.631603749502437
+número de tentativas: 1012
+Upper bound: 0.9838461538461538
+alpha usado para gerar a população: 0.3752209625372177
+número de tentativas: 1013
+Upper bound: 0.984423076923077
+alpha usado para gerar a população: 0.6237359890401996
+número de tentativas: 1014
+Upper bound: 0.985
+alpha usado para gerar a população: 0.7701235082022434
+número de tentativas: 1015
+Upper bound: 0.985576923076923
+alpha usado para gerar a população: 0.6440164188863378
+número de tentativas: 1016
+Upper bound: 0.9861538461538462
+alpha usado para gerar a população: 0.23187702300156038
+número de tentativas: 1017
+Upper bound: 0.9867307692307692
+alpha usado para gerar a população: 0.2013620800856198
+número de tentativas: 1018
+Upper bound: 0.9873076923076923
+alpha usado para gerar a população: 0.5857085167874797
+número de tentativas: 1019
+Upper bound: 0.9878846153846154
+alpha usado para gerar a população: 0.4645034918212698
+número de tentativas: 1020
+Upper bound: 0.9884615384615384
+alpha usado para gerar a população: 0.51425601991641
+número de tentativas: 1021
+Upper bound: 0.9890384615384615
+alpha usado para gerar a população: 0.6372426394288524
+número de tentativas: 1022
+Upper bound: 0.9896153846153846
+alpha usado para gerar a população: 0.7836503423579265
+número de tentativas: 1023
+Upper bound: 0.9901923076923077
+alpha usado para gerar a população: 0.18747965437154274
+número de tentativas: 1024
+Upper bound: 0.9907692307692308
+alpha usado para gerar a população: 0.31423019657355467
+número de tentativas: 1025
+Upper bound: 0.9913461538461539
+alpha usado para gerar a população: 0.7757950184754481
+número de tentativas: 1026
+Upper bound: 0.9919230769230769
+alpha usado para gerar a população: 0.6639028118250355
+número de tentativas: 1027
+Upper bound: 0.9925
+alpha usado para gerar a população: 0.8505530226824902
+número de tentativas: 1028
+Upper bound: 0.9930769230769231
+alpha usado para gerar a população: 0.9512006577062538
+número de tentativas: 1029
+Upper bound: 0.9936538461538462
+alpha usado para gerar a população: 0.44922673364527343
+número de tentativas: 1030
+Upper bound: 0.9942307692307693
+alpha usado para gerar a população: 0.3949296285367353
+número de tentativas: 1031
+Upper bound: 0.9948076923076923
+alpha usado para gerar a população: 0.37585538552301945
+número de tentativas: 1032
+Upper bound: 0.9953846153846154
+alpha usado para gerar a população: 0.5984387352788864
+número de tentativas: 1033
+Upper bound: 0.9959615384615385
+alpha usado para gerar a população: 0.8800412290272336
+número de tentativas: 1034
+Upper bound: 0.9965384615384616
+alpha usado para gerar a população: 0.9661494260657423
+número de tentativas: 1035
+Upper bound: 0.9971153846153846
+alpha usado para gerar a população: 0.6733746809158442
+número de tentativas: 1036
+Upper bound: 0.9976923076923077
+alpha usado para gerar a população: 0.5735617328723506
+número de tentativas: 1037
+Upper bound: 0.9982692307692308
+alpha usado para gerar a população: 0.10128880873182346
+número de tentativas: 1038
+Upper bound: 0.9988461538461538
+alpha usado para gerar a população: 0.293413117137297
+número de tentativas: 1039
+Upper bound: 0.999423076923077

@@ -52,8 +52,8 @@ def criar_populacao(
 ) -> List[Tuple[List[int], float]]:
     """
     Cria a população inicial sem duplicatas combinando:
-    - `proporcao_gulosas` (padrão 20%) via construção gulosa aleatorizada do GRASP
-    - O restante (padrão 80%) via soluções aleatórias
+    - `proporcao_gulosas`via construção gulosa aleatorizada do GRASP
+    - O restante via soluções aleatórias
 
     Quando `avaliador` é fornecido, todas as avaliações são contabilizadas
     no orçamento de avaliações.
@@ -85,22 +85,31 @@ def criar_populacao(
         cromossomos.append((list(rota), custo))
 
     try:
-        # Parcela gulosa aleatorizada (GRASP)
+        # Parcela gulosa aleatorizada
         qtd_gulosas = round(proporcao_gulosas * tamanho_efetivo)
+        # NOTE : Há chances de repetição na geração das soluções gulosas, então fazemos :
         tentativas = 0
         max_tentativas = max(200, qtd_gulosas * 20)
         while len(cromossomos) < qtd_gulosas and tentativas < max_tentativas:
             if avaliador is not None and avaliador.esgotado:
                 break
             progresso = tentativas / max_tentativas
+            # NOTE : lower bound em 0.1 porque sempre precisa ser aleatorizado
+
+            # HACK : Aritmética no upper bound é jeito de tentar aumentar a
+            # aleatoriedade se houver repetição nas tentativas. O valor aumenta com `progresso`,
+            # e é limitado por 1. Quanto mais tentativas gerarem clones, mais upper bound sobe.
+            # Chega em 1 para as instâncias 11 e 12.
             alpha = random.uniform(0.1, min(1.0, 0.4 + 0.6 * progresso))
+            print(f"alpha usado para gerar a população: {alpha}")
+            print(f"número de tentativas: {tentativas}")
+            print(f"Upper bound: {0.4 + 0.6 * progresso}")
             rota_grasp, _ = _construir_solucao_grasp(
                 grafo_np, LRCAlpha(alpha), vertice_inicial=vertice_inicial
             )
             tentativas += 1
             _registrar(rota_grasp)
 
-        # Parcela aleatória restante
         while len(cromossomos) < tamanho_efetivo:
             if avaliador is not None and avaliador.esgotado:
                 break
