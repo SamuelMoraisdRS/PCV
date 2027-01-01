@@ -27,6 +27,7 @@ IBGE_RN_MUNICIPIOS_URL = (
 )
 
 
+# WARN : Overengineering(?)
 @dataclass(frozen=True)
 class SolucaoInstancia:
     """Representa o nome da instância e a melhor rota encontrada."""
@@ -35,10 +36,13 @@ class SolucaoInstancia:
     caminho: list[int]
 
 
+# HACK : Usando o arquivo do GVNS por que ele conseguiu os melhores valores para
+# todas as instâncias. Gambiarra com alto acoplamento.
+# TODO : Refatorar
 def carregar_melhores_caminhos(
     csv_path: str | Path = DEFAULT_RESULTS_CSV,
 ) -> list[SolucaoInstancia]:
-    """Lê o CSV de resultados e retorna cada instância com sua melhor rota."""
+    """Lê o CSV de resultados e retorna cada instância com sua melhor rota"""
     caminho_csv = Path(csv_path)
     if not caminho_csv.is_file():
         raise FileNotFoundError(f"Arquivo CSV não encontrado: {caminho_csv}")
@@ -113,7 +117,7 @@ def obter_malha_rn_geojson(
     url: str = IBGE_RN_MUNICIPIOS_URL,
     forcar_download: bool = False,
 ) -> Path:
-    """Baixa e salva em cache local o GeoJSON do RN (com municípios) via API do IBGE."""
+    """Baixa e salva em cache local o GeoJson do RN (com malha municipal) via API do IBGE."""
     destino = Path(geojson_path)
     if destino.is_file() and not forcar_download:
         return destino
@@ -131,9 +135,7 @@ def obter_malha_rn_geojson(
         with urlopen(req, timeout=30) as resp:
             conteudo = resp.read().decode("utf-8")
     except (HTTPError, URLError, TimeoutError) as exc:
-        raise RuntimeError(
-            f"Falha ao baixar malha do RN pela API do IBGE: {exc}"
-        ) from exc
+        raise RuntimeError(f"Falha ao baixar malha do RN: {exc}") from exc
 
     dados = json.loads(conteudo)
     with destino.open("w", encoding="utf-8") as f:
@@ -143,7 +145,7 @@ def obter_malha_rn_geojson(
 
 
 def _adicionar_titulo_mapa(mapa: folium.Map, titulo: str) -> None:
-    """Adiciona um título visível no topo do mapa HTML gerado."""
+    """Adiciona título no topo do mapa html."""
     titulo_seguro = html.escape(titulo)
     titulo_html = f"""
     <div style="
@@ -171,56 +173,68 @@ def _adicionar_malha_rn(
     mapa: folium.Map,
     geojson_path: Path,
     mostrar_divisao_municipal: bool = False,
+    cor_limites: str = "#0f172a",
+    peso_limites: float = 2.5,
+    cor_realce: str = "#f59e0b",
+    opacidade_realce: float = 0.12,
 ) -> None:
     """
-    Adiciona a malha do RN ao mapa.
-    Por padrão, suaviza as divisas internas para destacar o contorno geral do estado
-    sem ruído visual; se mostrar_divisao_municipal=True, exibe os contornos dos municípios.
+    Sobrepõe o GeoJson do RN sobre as camadas do WorldStreetMap para destacar
+    os limites do estado.
     """
     with geojson_path.open("r", encoding="utf-8") as f:
         dados_geo = json.load(f)
 
-    def estilo_feature(_feature: dict) -> dict:
+    def estilo_municipios(_feature: dict) -> dict:
         if mostrar_divisao_municipal:
             return {
-                "color": "#475569",
+                "color": cor_limites,
                 "weight": 0.9,
-                "opacity": 0.75,
-                "fillColor": "#f8fafc",
-                "fillOpacity": 0.35,
+                "opacity": 0.65,
+                "fillColor": cor_realce,
+                "fillOpacity": opacidade_realce,
             }
-        # Suaviza bordas internas para enfatizar o contorno externo e manter o mapa limpo
         return {
-            "color": "#1e293b",
-            "weight": 0.6,
-            "opacity": 0.22,
-            "fillColor": "#f1f5f9",
-            "fillOpacity": 0.35,
+            "color": cor_limites,
+            "weight": 0.0,
+            "opacity": 0.0,
+            "fillColor": cor_realce,
+            "fillOpacity": opacidade_realce,
         }
 
     folium.GeoJson(
         dados_geo,
-        name="Malha RN (IBGE)",
-        style_function=estilo_feature,
+        name="Área RN (IBGE)",
+        style_function=estilo_municipios,
+    ).add_to(mapa)
+
+    # Camada superior de contorno para evidenciar os limites do estado sobre o mapa
+    folium.GeoJson(
+        dados_geo,
+        name="Limites do RN",
+        style_function=lambda _: {
+            "color": cor_limites,
+            "weight": peso_limites,
+            "opacity": 0.9,
+            "fill": False,
+        },
     ).add_to(mapa)
 
 
 def visualizar_caminho_rn(
     solucao: SolucaoInstancia,
     saida_html: str | Path | None = None,
-    tiles: str | None = "CartoDB Positron",
+    tiles: str | None = "Esri.WorldStreetMap",
     usar_malha_ibge: bool = True,
     mostrar_divisao_municipal: bool = False,
     marcadores_leves: bool = True,
 ) -> Path:
     """
-    Gera um mapa HTML limpo para a melhor rota de uma instância.
-    - tiles="CartoDB Positron" reduz ruas/hidrografia em relação a mapas de rua detalhados.
-    - tiles=None remove completamente os tiles externos (fundo limpo com a malha e a rota).
+    Gera um mapa html com base no WorldStreetMap e com delimitação dos limites do RN.
     """
     caminho_ids = solucao.caminho
     if len(caminho_ids) < 2:
-        raise ValueError("Informe pelo menos 2 números na lista para formar uma linha.")
+        raise ValueError("Caminho precisa de pelo menos dois pontos.")
 
     coords_map = obter_coordenadas(caminho_ids)
     pontos = [coords_map[ref] for ref in caminho_ids]
@@ -247,6 +261,7 @@ def visualizar_caminho_rn(
     for passo, ref in enumerate(caminho_ids, start=1):
         lat, lon = coords_map[ref]
         nome = CIDADES_RN[ref]
+        # TODO : Parametrizar estilização
         cor = (
             "green" if passo == 1 else ("red" if passo == len(caminho_ids) else "blue")
         )
@@ -291,14 +306,13 @@ def visualizar_caminho_rn(
 def gerar_mapas_instancias(
     csv_path: str | Path = DEFAULT_RESULTS_CSV,
     output_dir: str | Path = DEFAULT_OUTPUT_DIR,
-    tiles: str | None = "CartoDB Positron",
+    tiles: str | None = "Esri.WorldStreetMap",
     usar_malha_ibge: bool = True,
     mostrar_divisao_municipal: bool = False,
     marcadores_leves: bool = True,
 ) -> list[Path]:
-    """Carrega todas as instâncias do CSV e gera um mapa HTML para cada uma."""
+    """Carrega todas as instâncias do CSV e gera um mapa html para cada."""
     if usar_malha_ibge:
-        # Baixa/valida o GeoJSON uma única vez antes do loop das instâncias
         obter_malha_rn_geojson()
 
     solucoes = carregar_melhores_caminhos(csv_path)
